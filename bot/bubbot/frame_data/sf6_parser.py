@@ -1549,7 +1549,7 @@ def find_moves_in_text(deps, text, *, _in_comparison_split=False):
                     )
                 )
 
-            if not special_grab_query and not motion_button_notation_present:
+            if not special_grab_query and not motion_button_notation_present and not resolved_query_rows.get(char):
                 if f"{char} mp" in text_lower and not is_button_part_of_dp_motion("mp"):
                     row = lookup_frame_data(char, "mp")
                     if row and row not in results:

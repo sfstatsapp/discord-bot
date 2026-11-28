@@ -1641,6 +1641,20 @@ CHARACTER_INPUT_ALIASES = {
             "od air burnkick": "od burning kick (air)",
             "ex air burnkick": "od burning kick (air)",
         },
+        "manon": {
+            "63214p": "command grab",
+            "63214 p": "command grab",
+            "63214lp": "lp command grab",
+            "63214 lp": "lp command grab",
+            "63214mp": "mp command grab",
+            "63214 mp": "mp command grab",
+            "63214hp": "hp command grab",
+            "63214 hp": "hp command grab",
+            "63214pp": "od command grab",
+            "63214 pp": "od command grab",
+            "manege dore": "command grab",
+            "menage dore": "command grab",
+        },
     }
 
 COMMAND_JUMP_NORMAL_ALIASES = {
