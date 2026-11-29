@@ -48,6 +48,28 @@ class AliasAndDescriptionQueries(unittest.TestCase):
         payload = bot.find_moves_in_text("gief double lariat")
         self.assertEqual(["Double Lariat"], [row.get("moveName") for row in payload.get("rows", [])])
 
+    def test_manon_63214_and_manege_dore_aliases(self):
+        for prompt_query in ("manon 63214P", "<@123456789> manon 63214P", "manon hcb p", "manon manege dore", "manon menage dore"):
+            with self.subTest(query=prompt_query):
+                payload = bot.find_moves_in_text(prompt_query)
+                self.assertEqual("frame", payload.get("mode"))
+                self.assertIn("Special Strength Options (Manon)", payload.get("data", ""))
+                self.assertIn("624LP", payload.get("data", ""))
+                self.assertIn("624PP", payload.get("data", ""))
+        for query, expected_cmd in (
+            ("manon 63214LP", "624LP"),
+            ("manon 63214MP", "624MP"),
+            ("manon 63214HP", "624HP"),
+            ("manon 63214PP", "624PP"),
+            ("manon od 63214p", "624PP"),
+            ("manon lp manege dore", "624LP"),
+            ("manon od menage dore", "624PP"),
+        ):
+            with self.subTest(query=query):
+                payload = bot.find_moves_in_text(query)
+                self.assertEqual("frame", payload.get("mode"))
+                self.assertEqual([expected_cmd], [row.get("numCmd") for row in payload.get("rows", [])])
+
     def test_description_is_a_frame_data_request(self):
         for query in (
             "johnny joker trick description",
