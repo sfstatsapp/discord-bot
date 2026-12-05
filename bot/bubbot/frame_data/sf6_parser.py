@@ -128,8 +128,8 @@ def find_moves_in_text(deps, text, *, _in_comparison_split=False):
                 return tokens[:index] + tokens[index + sequence_length:]
         return tokens
 
-    def residual_move_candidate(char):
-        residual_tokens = [token for token in text_tokens if token not in move_query_stop_tokens]
+    def strip_char_tokens_from(tokens, char):
+        remaining = list(tokens)
         character_names = [str(char)]
         character_names.extend(
             alias
@@ -143,7 +143,12 @@ def find_moves_in_text(deps, text, *, _in_comparison_split=False):
         )
         for sequence in name_sequences:
             if sequence:
-                residual_tokens = remove_token_sequence(residual_tokens, sequence)
+                remaining = remove_token_sequence(remaining, sequence)
+        return remaining
+
+    def residual_move_candidate(char):
+        residual_tokens = [token for token in text_tokens if token not in move_query_stop_tokens]
+        residual_tokens = strip_char_tokens_from(residual_tokens, char)
         return " ".join(residual_tokens).strip(), residual_tokens
 
     if "jamie" in mentioned_chars:
@@ -288,6 +293,10 @@ def find_moves_in_text(deps, text, *, _in_comparison_split=False):
             residual_move_candidate(char)[1],
             FRAME_DATA.get(char, ()),
         )
+        or query_mentions_loaded_move_name(
+            strip_char_tokens_from(text_tokens, char),
+            FRAME_DATA.get(char, ()),
+        )
         for char in mentioned_chars
     )
     stats_keys_in_query = match_stat_keys_in_text(text_lower)
@@ -295,11 +304,14 @@ def find_moves_in_text(deps, text, *, _in_comparison_split=False):
     resolved_query_rows = {}
     for char in mentioned_chars:
         residual_candidate, residual_tokens = residual_move_candidate(char)
-        if not residual_candidate:
-            continue
-        if len(residual_tokens) == 1 and stats_keys_in_query:
-            continue
-        resolved_row = lookup_frame_data(char, residual_candidate)
+        char_stripped_tokens = strip_char_tokens_from(text_tokens, char)
+        char_stripped_candidate = " ".join(char_stripped_tokens).strip()
+        resolved_row = None
+        if residual_candidate and not (len(residual_tokens) == 1 and stats_keys_in_query):
+            resolved_row = lookup_frame_data(char, residual_candidate)
+        if not resolved_row and char_stripped_candidate and char_stripped_candidate != residual_candidate:
+            if not (len(char_stripped_tokens) == 1 and stats_keys_in_query):
+                resolved_row = lookup_frame_data(char, char_stripped_candidate)
         if resolved_row:
             resolved_query_rows[char] = resolved_row
             resolved_move_query = True

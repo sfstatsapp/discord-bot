@@ -70,6 +70,66 @@ class AliasAndDescriptionQueries(unittest.TestCase):
                 self.assertEqual("frame", payload.get("mode"))
                 self.assertEqual([expected_cmd], [row.get("numCmd") for row in payload.get("rows", [])])
 
+    def test_aki_fireball_aliases(self):
+        from bubbot.runtime import message_router
+
+        for query, expected_cmd in (
+            ("aki fireball", "214LP"),
+            ("<@123456789> aki fireball", "214LP"),
+            ("a.k.i fireball", "214LP"),
+            ("aki od fireball", "214PP"),
+            ("aki ex fireball", "214PP"),
+            ("aki fireball startup", "214LP"),
+        ):
+            with self.subTest(query=query):
+                payload = bot.find_moves_in_text(query)
+                self.assertEqual("frame", payload.get("mode"))
+                self.assertEqual([expected_cmd], [row.get("numCmd") for row in payload.get("rows", [])])
+                self.assertTrue(message_router._reads_as_frame_data(query))
+        comp = bot.find_moves_in_text("aki regular vs od fireball startup")
+        self.assertEqual(["214LP", "214PP"], [row.get("numCmd") for row in comp.get("rows", [])])
+
+    def test_moves_containing_stop_words_resolve_and_claim_frame_data(self):
+        from unittest.mock import patch
+        from bubbot.runtime import message_router
+
+        for query, expected_cmd in (
+            ("aki claws of ya zi", "236236P"),
+            ("marisa goddess of the hunt", "236236K"),
+            ("elena song of the grasslands", "214214K"),
+            ("ingrid order of the sun", "214214P"),
+        ):
+            with self.subTest(query=query):
+                payload = bot.find_moves_in_text(query)
+                self.assertEqual("frame", payload.get("mode"))
+                self.assertEqual([expected_cmd], [row.get("numCmd") for row in payload.get("rows", [])])
+                self.assertTrue(message_router._reads_as_frame_data(query))
+
+        # Cover characters whose moves include stop words like "of" (e.g. Arjun's Arm of Justice).
+        synthetic_arjun = [
+            {"char_name": "Arjun", "moveName": "LP Arm of Justice", "cmnName": "", "numCmd": "236LP", "moveType": "special"},
+            {"char_name": "Arjun", "moveName": "MP Arm of Justice", "cmnName": "", "numCmd": "236MP", "moveType": "special"},
+            {"char_name": "Arjun", "moveName": "HP Arm of Justice", "cmnName": "", "numCmd": "236HP", "moveType": "special"},
+            {"char_name": "Arjun", "moveName": "OD Arm of Justice", "cmnName": "", "numCmd": "236PP", "moveType": "special"},
+        ]
+        with patch.dict(bot.FRAME_DATA, {"arjun": synthetic_arjun}):
+            prompt_payload = bot.find_moves_in_text("arjun arm of justice")
+            self.assertEqual("frame", prompt_payload.get("mode"))
+            self.assertTrue(prompt_payload.get("explicit_move_attempt"))
+            self.assertIn("Special Strength Options (Arjun)", prompt_payload.get("data", ""))
+            self.assertTrue(message_router._reads_as_frame_data("arjun arm of justice"))
+
+            lp_payload = bot.find_moves_in_text("arjun lp arm of justice")
+            self.assertEqual(["236LP"], [row.get("numCmd") for row in lp_payload.get("rows", [])])
+            self.assertTrue(message_router._reads_as_frame_data("arjun lp arm of justice"))
+
+            od_payload = bot.find_moves_in_text("arjun od arm of justice")
+            self.assertEqual(["236PP"], [row.get("numCmd") for row in od_payload.get("rows", [])])
+
+            # Non-move SF Stats queries for the same character must still stay non-frame-data.
+            self.assertFalse(message_router._reads_as_frame_data("my arjun"))
+            self.assertFalse(message_router._reads_as_frame_data("arjun vs ryu"))
+
     def test_description_is_a_frame_data_request(self):
         for query in (
             "johnny joker trick description",
