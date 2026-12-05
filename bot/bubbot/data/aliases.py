@@ -1563,6 +1563,12 @@ CHARACTER_INPUT_ALIASES = {
             "heavy serpent lash": "hp serpent lash",
             "od serpent lash": "od serpent lash",
             "ex serpent lash": "od serpent lash",
+            "fireball": "nightshade pulse",
+            "od fireball": "od nightshade pulse",
+            "ex fireball": "od nightshade pulse",
+            "bubble": "nightshade pulse",
+            "od bubble": "od nightshade pulse",
+            "ex bubble": "od nightshade pulse",
         },
         "c.viper": {
             "236k": "burning kick",
