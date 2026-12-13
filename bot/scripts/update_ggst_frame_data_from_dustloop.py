@@ -52,7 +52,9 @@ CHARACTER_BY_SHEET_PREFIX = {
     "Millia": "Millia Rage",
     "Nagoriyuki": "Nagoriyuki",
     "Potemkin": "Potemkin",
+    "Ragna": "Ragna the Bloodedge",
     "Ramlethal": "Ramlethal Valentine",
+    "Robo-Ky": "Robo-Ky",
     "Sin": "Sin Kiske",
     "Slayer": "Slayer",
     "Sol": "Sol Badguy",
@@ -464,6 +466,26 @@ def main() -> None:
             output_sheets[sheet_name] = df
 
     target_sheet_names = list(target_book.sheet_names)
+    template_cols = list(pd.read_excel(target_book, sheet_name="IdealSheetNormal", engine="odf").columns)
+    for prefix, character in CHARACTER_BY_SHEET_PREFIX.items():
+        normal_sheet = f"{prefix}Normal"
+        if normal_sheet not in output_sheets:
+            source_rows = source_rows_for_sheet(source_moves, character, normal_sheet)
+            if not source_rows:
+                raise RuntimeError(f"No live source rows map to new sheet {normal_sheet}")
+            empty_df = pd.DataFrame(columns=template_cols)
+            updated, matched, preserved = rebuild_move_sheet(empty_df, source_rows, normal_sheet)
+            output_sheets[normal_sheet] = updated
+            target_sheet_names.append(normal_sheet)
+            report_rows.append(
+                {
+                    "sheet": normal_sheet,
+                    "old_rows": 0,
+                    "new_rows": len(updated),
+                    "metadata_matches": matched,
+                    "preserved_old_rows": len(preserved),
+                }
+            )
     target_book.close()
     generated_rows = sum(row["new_rows"] - row["preserved_old_rows"] for row in report_rows)
     if generated_rows != len(source_moves):

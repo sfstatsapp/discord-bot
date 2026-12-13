@@ -85,7 +85,7 @@ def replace_wiki_templates(text: str) -> str:
             return ""
         positional = [params[key] for key in sorted((key for key in params if key.isdigit()), key=int)]
         if name == "framedatanotes":
-            values = positional[1:] if positional and positional[0].lower() == "ggst" else positional
+            values = positional[1:] if positional and positional[0].lower() in {"ggst", "mtfs"} else positional
             return f"{values[0]}: {'; '.join(values[1:])}" if len(values) > 1 else (values[0] if values else "")
         if name in {"clr", "keyword", "hlt"}:
             return positional[-1] if positional else ""
@@ -333,12 +333,12 @@ def dustloop_page_url(page_title: str) -> str:
 
 def split_mediawiki_files(value: object) -> list[str]:
     files: list[str] = []
-    for item in re.split(r"[;\n]+", str(value or "")):
+    for item in re.split(r"(?:\\|[;\n])+", str(value or "")):
         clean = clean_wiki_text(item).strip()
         clean = re.sub(r"^(?:File|Image):", "", clean, flags=re.IGNORECASE).strip()
         if clean and re.search(r"\.(?:png|webp|gif|jpg|jpeg)$", clean, flags=re.IGNORECASE):
             files.append(clean)
-    return files
+    return list(dict.fromkeys(files))
 
 
 def split_note_lines(value: object) -> list[str]:

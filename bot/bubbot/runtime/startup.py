@@ -25,6 +25,7 @@ async def handle_ready(deps):
     usfiv_module = deps["usfiv_module"]
     mk1_module = deps["mk1_module"]
     avtl_module = deps["avtl_module"]
+    mtfs_module = deps["mtfs_module"]
     combo_data_module = deps["combo_data_module"]
     from bubbot.data.ggacr_aliases import GGACR_GAME_TERMS
 
@@ -66,6 +67,7 @@ async def handle_ready(deps):
         usfiv_module.load_frame_data()
         mk1_module.load_frame_data()
         avtl_module.load_frame_data()
+        mtfs_module.load_frame_data()
         configure_extracted_modules()
         combo_data_module.load_combo_data()
 
@@ -203,6 +205,16 @@ async def handle_ready(deps):
                 "get_notes_text": avtl_module.get_notes_text,
                 "game_terms": ("avtl", "avatar legends"),
             },
+            "mtfs": {
+                "label": "Marvel Tokon: Fighting Souls",
+                "data": mtfs_module.MTFS_FRAME_DATA,
+                "aliases": mtfs_module.MTFS_CHARACTER_ALIASES,
+                "resolve_character_key": mtfs_module.resolve_character_key,
+                "find_moves_in_text": mtfs_module.find_moves_in_text,
+                "build_frame_embed": mtfs_module.build_frame_embed,
+                "get_notes_text": mtfs_module.get_notes_text,
+                "game_terms": ("tokon", "mtfs", "marvel tokon"),
+            },
         },
         resolve_character_key=resolve_character_key,
         normalize_char_name=normalize_char_name,
@@ -244,6 +256,8 @@ async def handle_ready(deps):
         mk1_character_aliases=mk1_module.MK1_CHARACTER_ALIASES,
         avtl_frame_data=avtl_module.AVTL_FRAME_DATA,
         avtl_character_aliases=avtl_module.AVTL_CHARACTER_ALIASES,
+        mtfs_frame_data=mtfs_module.MTFS_FRAME_DATA,
+        mtfs_character_aliases=mtfs_module.MTFS_CHARACTER_ALIASES,
         quiz_module_ref=quiz_module,
         build_sf6_frame_embed_fn=build_frame_embed,
         build_ggst_frame_embed_fn=ggst_module.build_frame_embed,
@@ -255,6 +269,7 @@ async def handle_ready(deps):
         build_third_strike_frame_embed_fn=third_strike_module.build_frame_embed,
         build_usfiv_frame_embed_fn=usfiv_module.build_frame_embed,
         build_avtl_frame_embed_fn=avtl_module.build_frame_embed,
+        build_mtfs_frame_embed_fn=mtfs_module.build_frame_embed,
         send_frame_embeds_with_views_fn=send_frame_embeds_with_views,
     )
     print("[menu] Menu system configured.", flush=True)
