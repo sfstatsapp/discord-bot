@@ -191,6 +191,10 @@ def _quiz_game_key(game=None):
         "avtl": "avtl",
         "avatar_legends": "avtl",
         "avatar": "avtl",
+        "mtfs": "mtfs",
+        "tokon": "mtfs",
+        "marvel_tokon": "mtfs",
+        "fighting_souls": "mtfs",
     }
     return aliases.get(key, key if key else "sf6")
 
@@ -240,6 +244,7 @@ def _quiz_extract_game_from_text(text, default="sf6"):
         ("bbcf", r"\b(?:bbcf|blazblue|central\s*fiction)\b"),
         ("cotw", r"\b(?:cotw|city\s+of\s+the\s+wolves|fatal\s+fury)\b"),
         ("avtl", r"\b(?:avtl|avatar\s*legends|avatar)\b"),
+        ("mtfs", r"\b(?:mtfs|t[oō]kon|marvel\s*t[oō]kon|fighting\s*souls)\b"),
         ("ggst", r"\b(?:ggst|guilty\s+gear(?!\s*(?:\+?\s*r|accent\s+core|plus\s*r|acpr))|strive)\b"),
         ("sf6", r"\b(?:sf6|street\s*fighter\s*6)\b"),
     ]

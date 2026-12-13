@@ -14,6 +14,7 @@ AVTL_CHARACTER_ALIASES = {
     "nightmare korra": "nightmare_korra",
     "nightmare": "nightmare_korra",
     "n korra": "nightmare_korra",
+    "norra": "nightmare_korra",
     "ozai": "ozai",
     "fire lord ozai": "ozai",
     "sokka": "sokka",

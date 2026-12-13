@@ -71,6 +71,7 @@ FRAME_DATA_SOURCE_KEYS: dict[str, str] = {
     "bbcf": "dustloop",
     "third_strike": "supercombo",
     "avtl": "supercombo",
+    "mtfs": "dustloop",
 }
 
 # SF6 frame embeds show SuperCombo's hitbox images beside FAT's data.

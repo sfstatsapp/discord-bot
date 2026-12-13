@@ -41,6 +41,7 @@ import bubbot.frame_data.third_strike_frame_data as third_strike_module
 import bubbot.frame_data.usfiv_frame_data as usfiv_module
 import bubbot.frame_data.mk1_frame_data as mk1_module
 import bubbot.frame_data.avtl_frame_data as avtl_module
+import bubbot.frame_data.mtfs_frame_data as mtfs_module
 import bubbot.frame_data.combo_data as combo_data_module
 import bubbot.features.menu_system as menu_system
 from bubbot.features.fg_glossary import (
@@ -270,7 +271,7 @@ def _is_frame_data_embed(embed):
     if "input" in field_names and "startup" in field_names and {"on hit", "on block"} & field_names:
         return True
     title = str(getattr(embed, "title", "") or "").strip().lower()
-    if title.startswith(("ggst - ", "ggacr - ", "2xko - ", "bbcf - ", "cotw - ", "third strike - ", "ultra street fighter iv - ", "mk1 - ", "avtl - ")):
+    if title.startswith(("ggst - ", "ggacr - ", "2xko - ", "bbcf - ", "cotw - ", "third strike - ", "ultra street fighter iv - ", "mk1 - ", "avtl - ", "mtfs - ")):
         return bool(field_names & {"startup", "input", "on hit", "on block"})
     return False
 
@@ -520,6 +521,12 @@ DISAMBIGUATION_GAME_CONFIGS = [
         "prefix": "avtl",
         "module": avtl_module,
         "prompt_re": re.compile(r"Multiple AVTL moves match (.+?)\. (?:Please specify one|Reply with the option number):"),
+    },
+    {
+        "label": "Tokon",
+        "prefix": "tokon",
+        "module": mtfs_module,
+        "prompt_re": re.compile(r"Multiple Tokon moves match (.+?)\. (?:Please specify one|Reply with the option number):"),
     },
 ]
 
@@ -826,6 +833,8 @@ def _game_key_for_frame_module(module):
         return "mk1"
     if module is avtl_module:
         return "avtl"
+    if module is mtfs_module:
+        return "mtfs"
     return "sf6"
 
 
@@ -1104,6 +1113,8 @@ def _cheap_explicit_frame_game_tags(content_lower):
         tags.add("mk1")
     if re.search(r"\b(?:avtl|avatar\s*legends|avatar)\b", text):
         tags.add("avtl")
+    if re.search(r"\b(?:mtfs|t[oō]kon|marvel\s*t[oō]kon|fighting\s*souls)\b", text):
+        tags.add("mtfs")
     return tags
 
 
@@ -1134,7 +1145,7 @@ def _selected_frame_parser_subset(content_lower, exact_matches):
         if "ggst" in selected or "ggacr" in selected:
             selected.update({"ggst", "ggacr"})
         return selected
-    keys = ("sf6", "ggst", "sfv", "tuco", "bbcf", "ggacr", "cotw", "third_strike", "usfiv", "mk1", "avtl")
+    keys = ("sf6", "ggst", "sfv", "tuco", "bbcf", "ggacr", "cotw", "third_strike", "usfiv", "mk1", "avtl", "mtfs")
     if exact_matches and any(exact_matches):
         return {key for key, matched in zip(keys, exact_matches) if matched}
     return None
@@ -1154,6 +1165,7 @@ def _frame_resolver_games():
         ("usfiv", "Ultra Street Fighter IV", "usf4", usfiv_module.USFIV_FRAME_DATA),
         ("mk1", "Mortal Kombat 1", "mk1", mk1_module.MK1_FRAME_DATA),
         ("avtl", "Avatar Legends", "avtl", avtl_module.AVTL_FRAME_DATA),
+        ("mtfs", "Marvel Tokon: Fighting Souls", "tokon", mtfs_module.MTFS_FRAME_DATA),
     ]
 
 
@@ -1797,6 +1809,7 @@ async def on_ready():
             "ggacr_module": ggacr_module,
             "cotw_module": cotw_module,
             "avtl_module": avtl_module,
+            "mtfs_module": mtfs_module,
             "third_strike_module": third_strike_module,
             "usfiv_module": usfiv_module,
             "mk1_module": mk1_module,
@@ -1978,6 +1991,11 @@ async def _handle_message(message):
             avtl_module.AVTL_CHARACTER_ALIASES,
             avtl_module.AVTL_FRAME_DATA.keys(),
         )
+        mtfs_char_key = resolve_character_from_aliases_in_text(
+            content_lower,
+            mtfs_module.MTFS_CHARACTER_ALIASES,
+            mtfs_module.MTFS_FRAME_DATA.keys(),
+        )
         explicit_ggacr_moves_query = ggacr_module.query_has_explicit_ggacr_tag(content_lower)
         explicit_ggst_moves_query = bool(
             re.search(r"\b(?:ggst|strive|guilty\s+gear|guilty)\b", content_lower)
@@ -1990,6 +2008,10 @@ async def _handle_message(message):
         explicit_third_strike_moves_query = bool(re.search(r"\b(?:3s|third\s*strike|street\s*fighter\s*(?:3|iii)|sf3|sfiii)\b", content_lower))
         explicit_usfiv_moves_query = usfiv_module.query_has_usf4_game_tag(content_lower)
         explicit_avtl_moves_query = avtl_module.query_has_avtl_game_tag(content_lower)
+        explicit_mtfs_moves_query = mtfs_module.query_has_mtfs_game_tag(content_lower)
+        if explicit_mtfs_moves_query and mtfs_char_key:
+            await menu_system.send_character_moves_menu(message.channel, "mtfs", mtfs_char_key, owner_id=message.author.id)
+            return
         if explicit_avtl_moves_query and avtl_char_key:
             await menu_system.send_character_moves_menu(message.channel, "avtl", avtl_char_key, owner_id=message.author.id)
             return
@@ -2040,6 +2062,9 @@ async def _handle_message(message):
             return
         if avtl_char_key:
             await menu_system.send_character_moves_menu(message.channel, "avtl", avtl_char_key, owner_id=message.author.id)
+            return
+        if mtfs_char_key:
+            await menu_system.send_character_moves_menu(message.channel, "mtfs", mtfs_char_key, owner_id=message.author.id)
             return
         if third_strike_char_key:
             await menu_system.send_character_moves_menu(message.channel, "third_strike", third_strike_char_key, owner_id=message.author.id)
@@ -2283,6 +2308,7 @@ async def _handle_message(message):
         usfiv_exact_character_query,
         mk1_exact_character_query,
         avtl_exact_character_query,
+        mtfs_exact_character_query,
     ) = _preferred_character_game_matches(
         content_lower,
         (
@@ -2297,6 +2323,7 @@ async def _handle_message(message):
             (usfiv_module.USFIV_CHARACTER_ALIASES, usfiv_module.USFIV_FRAME_DATA.keys()),
             (mk1_module.MK1_CHARACTER_ALIASES, mk1_module.MK1_FRAME_DATA.keys()),
             (avtl_module.AVTL_CHARACTER_ALIASES, avtl_module.AVTL_FRAME_DATA.keys()),
+            (mtfs_module.MTFS_CHARACTER_ALIASES, mtfs_module.MTFS_FRAME_DATA.keys()),
         ),
     )
     explicit_ggacr_query = ggacr_module.query_has_explicit_ggacr_tag(content_lower)
@@ -2351,6 +2378,7 @@ async def _handle_message(message):
         usfiv_exact_character_query,
         mk1_exact_character_query,
         avtl_exact_character_query,
+        mtfs_exact_character_query,
     )
     selected_parsers = _selected_frame_parser_subset(content_lower, exact_match_tuple)
 
@@ -2371,6 +2399,7 @@ async def _handle_message(message):
     usfiv_payload = _run_frame_parser("usfiv", lambda: usfiv_module.find_moves_in_text(content_lower))
     mk1_payload = _run_frame_parser("mk1", lambda: mk1_module.find_moves_in_text(content_lower))
     avtl_payload = _run_frame_parser("avtl", lambda: avtl_module.find_moves_in_text(content_lower))
+    mtfs_payload = _run_frame_parser("mtfs", lambda: mtfs_module.find_moves_in_text(content_lower))
     game_payloads = (
         ggacr_payload,
         ggst_payload,
@@ -2382,6 +2411,7 @@ async def _handle_message(message):
         usfiv_payload,
         mk1_payload,
         avtl_payload,
+        mtfs_payload,
     )
     explicit_sf6_query = bool(re.search(r"\b(?:sf6|street\s*fighter\s*6)\b", content_lower))
     media_query = has_explicit_gif_lookup_intent(content_lower)
@@ -2751,6 +2781,50 @@ async def _handle_message(message):
         await _reply_and_log_response(message, MISSING_SCROLLS_TEXT, "missing_scrolls")
         return
 
+    mtfs_rows = mtfs_payload.get("rows", [])
+    mtfs_lookup_intent = bool(
+        mtfs_payload.get("frame_query")
+        or mtfs_payload.get("gif_query")
+        or media_query
+        or mtfs_payload.get("game_query")
+        or mtfs_payload.get("notes_query")
+        or requested_property_key
+    )
+    mtfs_route_allowed = bool(
+        mtfs_payload.get("game_query")
+        or (
+            not has_explicit_game_conflict(mtfs_payload)
+            and (
+                (
+                    mtfs_exact_character_query
+                    and mtfs_module.query_has_mtfs_notation(content_lower)
+                )
+                or (
+                    mtfs_exact_character_query
+                    and mtfs_rows
+                    and not sf6_exact_character_query
+                    and not ggst_exact_character_query
+                    and not tuco_exact_character_query
+                    and not bbcf_exact_character_query
+                    and not cotw_exact_character_query
+                    and not avtl_exact_character_query
+                )
+            )
+        )
+    )
+    if frame_command_is_addressed and mtfs_route_allowed and mtfs_lookup_intent and mtfs_rows:
+        if mtfs_payload.get("needs_disambiguation"):
+            await message.reply(mtfs_payload.get("data", "Please specify which Tokon move you mean."))
+        else:
+            await _send_cross_game_lookup_response(message, mtfs_module, mtfs_rows, mtfs_payload, content_lower)
+        return
+    elif frame_command_is_addressed and mtfs_route_allowed and mtfs_lookup_intent and mtfs_payload.get("needs_disambiguation"):
+        await message.reply(mtfs_payload.get("data", "Please specify which Tokon move you mean."))
+        return
+    elif frame_command_is_addressed and mtfs_route_allowed and mtfs_lookup_intent and mtfs_payload.get("missing_scrolls_query"):
+        await _reply_and_log_response(message, MISSING_SCROLLS_TEXT, "missing_scrolls")
+        return
+
     third_strike_rows = third_strike_payload.get("rows", [])
     third_strike_lookup_intent = bool(
         third_strike_payload.get("frame_query")
@@ -2781,6 +2855,7 @@ async def _handle_message(message):
                     and not cotw_exact_character_query
                     and not mk1_exact_character_query
                     and not avtl_exact_character_query
+                    and not mtfs_exact_character_query
                     and not bbcf_module.query_has_bbcf_notation(content_lower)
                 )
             )
@@ -2830,6 +2905,7 @@ async def _handle_message(message):
                     and not cotw_exact_character_query
                     and not third_strike_exact_character_query
                     and not avtl_exact_character_query
+                    and not mtfs_exact_character_query
                 )
             )
         )
@@ -2962,6 +3038,19 @@ async def _handle_message(message):
             await message.reply(avtl_payload.get("data", "Please specify which AVTL move you mean."))
         else:
             _record_frame_data_ids(await avtl_module.send_frame_response(message, avtl_rows))
+        return
+
+    if (
+        frame_command_is_addressed
+        and mtfs_route_allowed
+        and not mtfs_lookup_intent
+        and allow_implied_frame_routing
+        and (mtfs_rows or mtfs_payload.get("needs_disambiguation"))
+    ):
+        if mtfs_payload.get("needs_disambiguation"):
+            await message.reply(mtfs_payload.get("data", "Please specify which Tokon move you mean."))
+        else:
+            _record_frame_data_ids(await mtfs_module.send_frame_response(message, mtfs_rows))
         return
 
     if (
@@ -3640,6 +3729,7 @@ register_slash_commands(
         "ggacr_module": ggacr_module,
         "cotw_module": cotw_module,
             "avtl_module": avtl_module,
+            "mtfs_module": mtfs_module,
         "third_strike_module": third_strike_module,
         "usfiv_module": usfiv_module,
         "mk1_module": mk1_module,

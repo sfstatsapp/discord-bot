@@ -18,7 +18,7 @@ NO_RESTART=0
 
 usage() {
     cat <<'EOF'
-Usage: scripts/deploy_live.sh [--dry-run] [--include-workbooks] [--include-usf4-workbook] [--include-avtl-workbook] [--include-ggst-workbook] [--include-2xko-workbook] [--include-cotw-workbook] [--include-sf6-gifs] [--no-restart]
+Usage: scripts/deploy_live.sh [--dry-run] [--include-workbooks] [--include-usf4-workbook] [--include-avtl-workbook] [--include-ggst-workbook] [--include-2xko-workbook] [--include-cotw-workbook] [--include-mtfs-workbook] [--include-sf6-gifs] [--no-restart]
 
 Stages and verifies the current Bub tree, synchronizes deployable changes to
 the live Fedora service, and restarts Bub only when live files changed.
@@ -30,6 +30,7 @@ the live Fedora service, and restarts Bub only when live files changed.
   --include-ggst-workbook  Include only GGST Frame Data.ods
   --include-2xko-workbook  Include only 2XKO Frame Data.ods
   --include-cotw-workbook  Include only COTW Frame Data.ods
+  --include-mtfs-workbook  Include only MTFS Frame Data.ods
                        The --include-*-workbook options combine; other workbooks stay untouched
   --include-sf6-gifs   Add local SF6 GIFs without deleting legacy media
   --no-restart         Apply files but leave the current process running
@@ -50,6 +51,7 @@ while [ "$#" -gt 0 ]; do
         --include-ggst-workbook) add_workbook "GGST Frame Data.ods" ;;
         --include-2xko-workbook) add_workbook "2XKO Frame Data.ods" ;;
         --include-cotw-workbook) add_workbook "COTW Frame Data.ods" ;;
+        --include-mtfs-workbook) add_workbook "MTFS Frame Data.ods" ;;
         --include-sf6-gifs) INCLUDE_SF6_GIFS=1 ;;
         --no-restart) NO_RESTART=1 ;;
         -h|--help) usage; exit 0 ;;

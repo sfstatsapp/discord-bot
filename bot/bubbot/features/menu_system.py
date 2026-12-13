@@ -41,6 +41,8 @@ MK1_FRAME_DATA = {}
 MK1_CHARACTER_ALIASES = {}
 AVTL_FRAME_DATA = {}
 AVTL_CHARACTER_ALIASES = {}
+MTFS_FRAME_DATA = {}
+MTFS_CHARACTER_ALIASES = {}
 
 quiz_module = None
 build_sf6_frame_embed = None
@@ -48,6 +50,7 @@ build_ggst_frame_embed = None
 build_sfv_frame_embed = None
 build_tuco_frame_embed = None
 build_avtl_frame_embed = None
+build_mtfs_frame_embed = None
 build_bbcf_frame_embed = None
 build_ggacr_frame_embed = None
 build_cotw_frame_embed = None
@@ -84,6 +87,8 @@ def configure(
     mk1_character_aliases=None,
     avtl_frame_data=None,
     avtl_character_aliases=None,
+    mtfs_frame_data=None,
+    mtfs_character_aliases=None,
     quiz_module_ref=None,
     build_sf6_frame_embed_fn=None,
     build_ggst_frame_embed_fn=None,
@@ -95,10 +100,11 @@ def configure(
     build_third_strike_frame_embed_fn=None,
     build_usfiv_frame_embed_fn=None,
     build_avtl_frame_embed_fn=None,
+    build_mtfs_frame_embed_fn=None,
     send_frame_embeds_with_views_fn=None,
 ):
-    global FRAME_DATA, FRAME_STATS, CHARACTER_ALIASES, GGST_FRAME_DATA, GGST_CHARACTER_ALIASES, GGST_SUPPLEMENTAL_FRAME_DATA, GGST_STATE_FRAME_DATA, SFV_FRAME_DATA, SFV_CHARACTER_ALIASES, SFV_TRIGGER_FRAME_DATA, TUCO_FRAME_DATA, TUCO_CHARACTER_ALIASES, BBCF_FRAME_DATA, BBCF_CHARACTER_ALIASES, GGACR_FRAME_DATA, GGACR_CHARACTER_ALIASES, COTW_FRAME_DATA, COTW_CHARACTER_ALIASES, THIRD_STRIKE_FRAME_DATA, THIRD_STRIKE_CHARACTER_ALIASES, USFIV_FRAME_DATA, USFIV_CHARACTER_ALIASES, MK1_FRAME_DATA, MK1_CHARACTER_ALIASES, AVTL_FRAME_DATA, AVTL_CHARACTER_ALIASES
-    global quiz_module, build_sf6_frame_embed, build_ggst_frame_embed, build_sfv_frame_embed, build_tuco_frame_embed, build_avtl_frame_embed, build_bbcf_frame_embed, build_ggacr_frame_embed, build_cotw_frame_embed, build_third_strike_frame_embed, build_usfiv_frame_embed, send_frame_embeds_with_views
+    global FRAME_DATA, FRAME_STATS, CHARACTER_ALIASES, GGST_FRAME_DATA, GGST_CHARACTER_ALIASES, GGST_SUPPLEMENTAL_FRAME_DATA, GGST_STATE_FRAME_DATA, SFV_FRAME_DATA, SFV_CHARACTER_ALIASES, SFV_TRIGGER_FRAME_DATA, TUCO_FRAME_DATA, TUCO_CHARACTER_ALIASES, BBCF_FRAME_DATA, BBCF_CHARACTER_ALIASES, GGACR_FRAME_DATA, GGACR_CHARACTER_ALIASES, COTW_FRAME_DATA, COTW_CHARACTER_ALIASES, THIRD_STRIKE_FRAME_DATA, THIRD_STRIKE_CHARACTER_ALIASES, USFIV_FRAME_DATA, USFIV_CHARACTER_ALIASES, MK1_FRAME_DATA, MK1_CHARACTER_ALIASES, AVTL_FRAME_DATA, AVTL_CHARACTER_ALIASES, MTFS_FRAME_DATA, MTFS_CHARACTER_ALIASES
+    global quiz_module, build_sf6_frame_embed, build_ggst_frame_embed, build_sfv_frame_embed, build_tuco_frame_embed, build_avtl_frame_embed, build_mtfs_frame_embed, build_bbcf_frame_embed, build_ggacr_frame_embed, build_cotw_frame_embed, build_third_strike_frame_embed, build_usfiv_frame_embed, send_frame_embeds_with_views
     FRAME_DATA = frame_data or {}
     FRAME_STATS = frame_stats or {}
     CHARACTER_ALIASES = character_aliases or {}
@@ -125,6 +131,8 @@ def configure(
     MK1_CHARACTER_ALIASES = mk1_character_aliases or {}
     AVTL_FRAME_DATA = avtl_frame_data or {}
     AVTL_CHARACTER_ALIASES = avtl_character_aliases or {}
+    MTFS_FRAME_DATA = mtfs_frame_data or {}
+    MTFS_CHARACTER_ALIASES = mtfs_character_aliases or {}
     quiz_module = quiz_module_ref
     build_sf6_frame_embed = build_sf6_frame_embed_fn
     build_ggst_frame_embed = build_ggst_frame_embed_fn
@@ -136,6 +144,7 @@ def configure(
     build_third_strike_frame_embed = build_third_strike_frame_embed_fn
     build_usfiv_frame_embed = build_usfiv_frame_embed_fn
     build_avtl_frame_embed = build_avtl_frame_embed_fn
+    build_mtfs_frame_embed = build_mtfs_frame_embed_fn
     send_frame_embeds_with_views = send_frame_embeds_with_views_fn
 
 
@@ -149,6 +158,7 @@ MENU_GAMES = (
     ("cotw", "Fatal Fury: City of the Wolves"),
     ("ggacr", "Guilty Gear Accent Core Plus R"),
     ("ggst", "Guilty Gear Strive"),
+    ("mtfs", "Marvel Tokon: Fighting Souls"),
     ("mk1", "Mortal Kombat 1"),
     ("sf6", "Street Fighter 6"),
     ("third_strike", "Street Fighter III: 3rd Strike"),
@@ -380,6 +390,10 @@ def _avtl_character_list():
     return character_choices(AVTL_FRAME_DATA)
 
 
+def _mtfs_character_list():
+    return character_choices(MTFS_FRAME_DATA)
+
+
 def _mk1_character_list():
     from bubbot.frame_data.mk1_frame_data import display_char_name
 
@@ -409,6 +423,7 @@ _GAME_ONLY_MENTION_PATTERNS = (
     ("usf4", re.compile(r"^(?:usf4|usfiv|sf4|ultra\s*street\s*fighter\s*(?:4|iv)|street\s*fighter\s*(?:4|iv))$", re.IGNORECASE)),
     ("mk1", re.compile(r"^(?:mk1|mortal\s+kombat(?:\s*(?:1|one))?)$", re.IGNORECASE)),
     ("avtl", re.compile(r"^(?:avtl|avatar\s*legends|avatar)$", re.IGNORECASE)),
+    ("mtfs", re.compile(r"^(?:mtfs|t[oō]kon|marvel\s*t[oō]kon(?:\s*:?\s*fighting\s*souls)?|fighting\s*souls)$", re.IGNORECASE)),
 )
 
 
@@ -454,6 +469,8 @@ def _character_list(game):
         return _mk1_character_list()
     if game == "avtl":
         return _avtl_character_list()
+    if game == "mtfs":
+        return _mtfs_character_list()
     return []
 
 
@@ -538,6 +555,10 @@ def _avtl_move_list(char_key):
     return move_choices(AVTL_FRAME_DATA.get(char_key, []), key_fields=("moveName", "numCmd", "moveType"))
 
 
+def _mtfs_move_list(char_key):
+    return move_choices(MTFS_FRAME_DATA.get(char_key, []), key_fields=("moveName", "numCmd", "moveType"))
+
+
 def _move_list(game, char_key):
     if game == "sf6":
         return _sf6_move_list(char_key)
@@ -561,6 +582,8 @@ def _move_list(game, char_key):
         return _mk1_move_list(char_key)
     if game == "avtl":
         return _avtl_move_list(char_key)
+    if game == "mtfs":
+        return _mtfs_move_list(char_key)
     return []
 
 
@@ -1501,6 +1524,11 @@ def _preferred_frame_image_url(game, row):
 
         links = get_hitbox_links(row)
         return links[0] if links else ""
+    if game_key == "mtfs":
+        from bubbot.frame_data.mtfs_frame_data import get_hitbox_links
+
+        links = get_hitbox_links(row)
+        return links[0] if links else ""
     return ""
 
 
@@ -1590,6 +1618,13 @@ class FrameResultView(OwnedView):
                 self.add_item(self.all_hitbox_images_button)
             self.notes_button = AVTLNotesButton(row)
             self.add_item(self.notes_button)
+        elif game == "mtfs":
+            from bubbot.frame_data.mtfs_frame_data import MTFSAllHitboxImagesButton, MTFSNotesButton
+            self.all_hitbox_images_button = MTFSAllHitboxImagesButton(row)
+            if len(self.all_hitbox_images_button.hitbox_links) > 1:
+                self.add_item(self.all_hitbox_images_button)
+            self.notes_button = MTFSNotesButton(row)
+            self.add_item(self.notes_button)
         else:
             from bubbot.frame_data.cotw_frame_data import COTWNotesButton
             self.image_url_override = ""
@@ -1645,6 +1680,8 @@ class FrameResultView(OwnedView):
             from bubbot.frame_data.mk1_frame_data import build_frame_embed
         elif self.game == "avtl":
             from bubbot.frame_data.avtl_frame_data import build_frame_embed
+        elif self.game == "mtfs":
+            from bubbot.frame_data.mtfs_frame_data import build_frame_embed
         else:
             from bubbot.frame_data.cotw_frame_data import build_frame_embed
         embed = build_frame_embed(self.row, show_notes=getattr(self, "show_notes", False))
@@ -2052,7 +2089,7 @@ def readme_blocks():
     return [
         card_text(
             "SF Stats",
-            "Street Fighter 6 player stats from sfstats.app, plus frame data, hitboxes, combos and quizzes for 11 fighting games.",
+            "Street Fighter 6 player stats from sfstats.app, plus frame data, hitboxes, combos and quizzes for 12 fighting games.",
             footer=["`/help` has the full player stats guide", "menus answer only the person who opened them"],
         ),
         DIVIDER,
@@ -2067,7 +2104,7 @@ def readme_blocks():
         "Adding `framedata` is optional. Plain-language lookups are still a work in progress outside SF6: "
         "use the menu or slash commands for installs, stances and other esoteric moves",
         "**Game tags**\n"
-        "Add `sfv`, `3s`, `ggst`, `ggacr`, `bbcf`, `cotw`, `2xko`, `mk1` or `avtl` when a name could mean more than one game, "
+        "Add `sfv`, `3s`, `ggst`, `ggacr`, `bbcf`, `cotw`, `2xko`, `mk1`, `avtl` or `tokon` when a name could mean more than one game, "
         "like `@SF Stats 3s ken hadouken`. Bare `guilty gear` means Strive; `+r`, `plus r`, `gg +r`, `accent core`, `acpr` "
         "or `guilty gear accent core` mean Accent Core Plus R",
         "**Images, notes and hitboxes**\n"
@@ -2075,7 +2112,7 @@ def readme_blocks():
         "Show Notes toggles notes, and some games add Show All Images for multi-image moves",
         "**Menus and slash commands**\n"
         "`/sfstatsmenu` · the frame data menu · `/sf6` · `/sf6-stats` · `/sf6-combos` · `/sfv` · `/usf4` · `/ggst` · "
-        "`/ggacr` · `/2xko` · `/bbcf` · `/cotw` · `/third-strike` · `/mk1` · `/mk1-combos` · `/avtl` · `/glossary`",
+        "`/ggacr` · `/2xko` · `/bbcf` · `/cotw` · `/third-strike` · `/mk1` · `/mk1-combos` · `/avtl` · `/tokon` · `/glossary`",
         "**Glossary, quiz and compare**\n"
         "`/glossary safe jump` or the menu's Glossary button · definitions from Infil's Fighting Game Glossary\n"
         "Every game menu has Combos (SF6 and MK1) and a Quiz; SF6 also has Stats. Compare on a card puts another move from the same game next to it",

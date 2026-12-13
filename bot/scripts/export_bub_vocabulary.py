@@ -14,9 +14,13 @@ from pathlib import Path
 BOT = Path(__file__).resolve().parents[1]
 DATA = BOT / "bubbot" / "data"
 OUT = BOT.parent / "src" / "lib" / "discord" / "nl" / "bub-vocabulary.json"
-OTHER_GAMES = ("avtl", "bbcf", "cotw", "ggacr", "ggst", "mk1", "sfv", "third_strike", "tuco", "usfiv")
+OTHER_GAMES = ("avtl", "bbcf", "cotw", "ggacr", "ggst", "mk1", "mtfs", "sfv", "third_strike", "tuco", "usfiv")
 # Aliases that are everyday words or numbers: too loose to claim a request on their own.
-TOO_COMMON = {"12", "big", "es", "guy", "nine", "pot", "ram", "rock", "sin", "test", "ww", "claw", "bang", "mu", "nu", "vi"}
+TOO_COMMON = {
+    "12", "big", "blade", "cap", "champion", "danger", "doom", "es", "goblin", "guy",
+    "nine", "phoenix", "pot", "ram", "rock", "sin", "storm", "test", "wade", "ww",
+    "claw", "bang", "mu", "nu", "vi",
+}
 
 
 def literal(path, name):
