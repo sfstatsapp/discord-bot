@@ -252,13 +252,21 @@ def strip_query_terms(text):
     return re.sub(r"\s+", " ", stripped).strip()
 
 
-def query_suffix_candidates(text):
-    """Return full text, progressive suffixes, then trailing-trimmed contiguous spans.
+# Sign-off words that trail a request without being part of the move.
+_TRAILING_CHATTER_WORDS = NOISE_WORDS | {
+    "bro", "bruh", "dude", "man", "rn", "pls", "plz", "thanks", "thx", "ty",
+    "lol", "lmao", "ngl", "fr", "tbh",
+}
 
-    Existing full/suffix candidates always run first so lead-in matching order is unchanged;
-    trailing-trimmed spans (multi-word longest-first, then notation-like single tokens) let
-    messages with trailing chatter ("... 6c hitbox rn bro", "... air scooter rn bro") match
-    without chopping unknown phrases ("ky hair car") into loose single words.
+
+def query_suffix_candidates(text):
+    """Return the full query, then progressively shorter suffixes for lead-in tolerant matching.
+
+    Trailing chatter is tolerated after those: the query is also cut after its last
+    request word ("6c hitbox rn bro" -> "6c gif") and before trailing filler
+    ("air scooter rn bro" -> "air scooter"), and notation tokens ("6c", "f.s") are
+    tried alone. Arbitrary inner word windows are not tried: once filler is stripped
+    they collapse to stray words or digits that match unrelated moves.
     """
     cleaned = re.sub(r"\s+", " ", str(text or "").lower()).strip()
     if not cleaned:
@@ -271,17 +279,27 @@ def query_suffix_candidates(text):
             seen.add(candidate)
             candidates.append(candidate)
 
-    tokens = re.findall(r"[a-z0-9+.,'-]+", cleaned)
-    for index in range(1, len(tokens)):
-        add(" ".join(tokens[index:]))
+    def add_suffixes(value):
+        add(value)
+        tokens = re.findall(r"[a-z0-9+.,'-]+", value)
+        for index in range(1, len(tokens)):
+            add(" ".join(tokens[index:]))
+        return tokens
 
-    if len(tokens) >= 2:
-        tail = tokens[-24:]
-        max_span = min(len(tail) - 1, 5)
-        for span_len in range(max_span, 1, -1):
-            for start in range(0, len(tail) - span_len + 1):
-                add(" ".join(tail[start : start + span_len]))
-        for tok in tail:
-            if re.search(r"[0-9.+~]", tok):
-                add(tok)
+    tokens = add_suffixes(cleaned)
+
+    request_terms = list(_QUERY_TERM_PATTERN.finditer(cleaned))
+    if request_terms:
+        add_suffixes(cleaned[: request_terms[-1].end()])
+
+    end = len(tokens)
+    while end and tokens[end - 1].strip(".,'-") in _TRAILING_CHATTER_WORDS:
+        end -= 1
+    if end < len(tokens):
+        add_suffixes(" ".join(tokens[:end]))
+
+    for token in tokens:
+        token = token.strip(".,'-")
+        if re.fullmatch(r"(?=.*[0-9])(?=.*[a-z])[a-z0-9+.]+|[a-z]\.[a-z]+", token):
+            add(token)
     return candidates

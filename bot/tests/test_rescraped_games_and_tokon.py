@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 import bot
 from bubbot.data.game_source_info import get_frame_source_info
 from bubbot.features import menu_system, quiz
-from bubbot.frame_data import avtl_frame_data, cotw_frame_data, ggst_frame_data, mtfs_frame_data
+from bubbot.frame_data import avtl_frame_data, cotw_frame_data, ggst_frame_data, mtfs_frame_data, third_strike_frame_data
 from bubbot.runtime import message_router
 
 
@@ -19,6 +19,7 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
         ggst_frame_data.load_move_image_urls()
         mtfs_frame_data.load_frame_data()
         mtfs_frame_data.load_move_image_urls()
+        third_strike_frame_data.load_frame_data()
 
     def test_tokon_roster_lookups_and_embed(self):
         self.assertGreaterEqual(len(mtfs_frame_data.MTFS_FRAME_DATA), 22)
@@ -120,6 +121,14 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
             "wow i really wish someone would give me nightmare korra rn bro"
         )
         self.assertEqual(chatter["rows"], [])
+
+        for module, text in (
+            (ggst_frame_data, "sol is so annoying to fight against"),
+            (avtl_frame_data, "korra season 2 was mid"),
+            (third_strike_frame_data, "dudley has the best theme song in the whole series"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(module.find_moves_in_text(text)["rows"], [])
 
 
 class FrameResolverNonSF6InferenceTests(unittest.IsolatedAsyncioTestCase):
