@@ -253,14 +253,35 @@ def strip_query_terms(text):
 
 
 def query_suffix_candidates(text):
-    """Return progressively shorter suffixes of a query for lead-in tolerant matching."""
+    """Return full text, progressive suffixes, then trailing-trimmed contiguous spans.
+
+    Existing full/suffix candidates always run first so lead-in matching order is unchanged;
+    trailing-trimmed spans (multi-word longest-first, then notation-like single tokens) let
+    messages with trailing chatter ("... 6c hitbox rn bro", "... air scooter rn bro") match
+    without chopping unknown phrases ("ky hair car") into loose single words.
+    """
     cleaned = re.sub(r"\s+", " ", str(text or "").lower()).strip()
     if not cleaned:
         return []
     candidates = [cleaned]
+    seen = {cleaned}
+
+    def add(candidate):
+        if candidate and candidate not in seen:
+            seen.add(candidate)
+            candidates.append(candidate)
+
     tokens = re.findall(r"[a-z0-9+.,'-]+", cleaned)
     for index in range(1, len(tokens)):
-        suffix = " ".join(tokens[index:])
-        if suffix and suffix not in candidates:
-            candidates.append(suffix)
+        add(" ".join(tokens[index:]))
+
+    if len(tokens) >= 2:
+        tail = tokens[-24:]
+        max_span = min(len(tail) - 1, 5)
+        for span_len in range(max_span, 1, -1):
+            for start in range(0, len(tail) - span_len + 1):
+                add(" ".join(tail[start : start + span_len]))
+        for tok in tail:
+            if re.search(r"[0-9.+~]", tok):
+                add(tok)
     return candidates
