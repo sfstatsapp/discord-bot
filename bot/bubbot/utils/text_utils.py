@@ -252,15 +252,54 @@ def strip_query_terms(text):
     return re.sub(r"\s+", " ", stripped).strip()
 
 
+# Sign-off words that trail a request without being part of the move.
+_TRAILING_CHATTER_WORDS = NOISE_WORDS | {
+    "bro", "bruh", "dude", "man", "rn", "pls", "plz", "thanks", "thx", "ty",
+    "lol", "lmao", "ngl", "fr", "tbh",
+}
+
+
 def query_suffix_candidates(text):
-    """Return progressively shorter suffixes of a query for lead-in tolerant matching."""
+    """Return the full query, then progressively shorter suffixes for lead-in tolerant matching.
+
+    Trailing chatter is tolerated after those: the query is also cut after its last
+    request word ("6c hitbox rn bro" -> "6c gif") and before trailing filler
+    ("air scooter rn bro" -> "air scooter"), and notation tokens ("6c", "f.s") are
+    tried alone. Arbitrary inner word windows are not tried: once filler is stripped
+    they collapse to stray words or digits that match unrelated moves.
+    """
     cleaned = re.sub(r"\s+", " ", str(text or "").lower()).strip()
     if not cleaned:
         return []
     candidates = [cleaned]
-    tokens = re.findall(r"[a-z0-9+.,'-]+", cleaned)
-    for index in range(1, len(tokens)):
-        suffix = " ".join(tokens[index:])
-        if suffix and suffix not in candidates:
-            candidates.append(suffix)
+    seen = {cleaned}
+
+    def add(candidate):
+        if candidate and candidate not in seen:
+            seen.add(candidate)
+            candidates.append(candidate)
+
+    def add_suffixes(value):
+        add(value)
+        tokens = re.findall(r"[a-z0-9+.,'-]+", value)
+        for index in range(1, len(tokens)):
+            add(" ".join(tokens[index:]))
+        return tokens
+
+    tokens = add_suffixes(cleaned)
+
+    request_terms = list(_QUERY_TERM_PATTERN.finditer(cleaned))
+    if request_terms:
+        add_suffixes(cleaned[: request_terms[-1].end()])
+
+    end = len(tokens)
+    while end and tokens[end - 1].strip(".,'-") in _TRAILING_CHATTER_WORDS:
+        end -= 1
+    if end < len(tokens):
+        add_suffixes(" ".join(tokens[:end]))
+
+    for token in tokens:
+        token = token.strip(".,'-")
+        if re.fullmatch(r"(?=.*[0-9])(?=.*[a-z])[a-z0-9+.]+|[a-z]\.[a-z]+", token):
+            add(token)
     return candidates

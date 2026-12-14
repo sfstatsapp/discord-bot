@@ -122,7 +122,32 @@ async def _resolve_with_decisions(message):
 async def _resolve_with_decisions_now(message):
     text = strip_discord_mentions(str(getattr(message, "content", "") or ""))
     frame_resolver.configure(_frame_resolver_games())
-    tagged = frame_resolver.tags_in(text.lower(), _cheap_explicit_frame_game_tags)
+    lowered = text.lower()
+    tagged = frame_resolver.tags_in(lowered, _cheap_explicit_frame_game_tags)
+    if not tagged:
+        game_specs = (
+            ("sf6", CHARACTER_ALIASES, FRAME_DATA.keys()),
+            ("ggst", ggst_module.GGST_CHARACTER_ALIASES, ggst_module.GGST_FRAME_DATA.keys()),
+            ("sfv", sfv_module.SFV_CHARACTER_ALIASES, sfv_module.SFV_FRAME_DATA.keys()),
+            ("tuco", tuco_module.TUCO_CHARACTER_ALIASES, tuco_module.TUCO_FRAME_DATA.keys()),
+            ("bbcf", bbcf_module.BBCF_CHARACTER_ALIASES, bbcf_module.BBCF_FRAME_DATA.keys()),
+            ("ggacr", ggacr_module.GGACR_CHARACTER_ALIASES, ggacr_module.GGACR_FRAME_DATA.keys()),
+            ("cotw", cotw_module.COTW_CHARACTER_ALIASES, cotw_module.COTW_FRAME_DATA.keys()),
+            ("third_strike", third_strike_module.THIRD_STRIKE_CHARACTER_ALIASES, third_strike_module.THIRD_STRIKE_FRAME_DATA.keys()),
+            ("usfiv", usfiv_module.USFIV_CHARACTER_ALIASES, usfiv_module.USFIV_FRAME_DATA.keys()),
+            ("mk1", mk1_module.MK1_CHARACTER_ALIASES, mk1_module.MK1_FRAME_DATA.keys()),
+            ("avtl", avtl_module.AVTL_CHARACTER_ALIASES, avtl_module.AVTL_FRAME_DATA.keys()),
+            ("mtfs", mtfs_module.MTFS_CHARACTER_ALIASES, mtfs_module.MTFS_FRAME_DATA.keys()),
+        )
+        matched_flags = _preferred_character_game_matches(
+            lowered,
+            tuple((aliases, keys) for _game_key, aliases, keys in game_specs),
+        )
+        matched_games = tuple(
+            game_key for (game_key, _aliases, _keys), matched in zip(game_specs, matched_flags) if matched
+        )
+        if matched_games and "sf6" not in matched_games:
+            tagged = matched_games
     session = sfstats_bridge._get_session()
     # "the move with the most range", "fastest normal": a ranking over Bub's tables, not one move.
     if frame_rankings.is_ranking(text):

@@ -126,7 +126,11 @@ def find_alias_positions_in_text(text, aliases, valid_keys):
             tied = {item[2] for item in ranked if item[:2] == best[:2]}
             if len(tied) == 1:
                 fuzzy_matches.append((best[2], span[0].start(), span[-1].end(), lowered[span[0].start():span[-1].end()]))
-    return unique_position_matches([*exact_matches, *fuzzy_matches])
+    # Keep exact alias matches ahead of one-typo fuzzy matches so conversational
+    # lead-in words ("man i wish ... draken") never beat an exact character name.
+    seen_exact = {item[0] for item in exact_matches}
+    ordered_fuzzy = [item for item in unique_position_matches(fuzzy_matches) if item[0] not in seen_exact]
+    return [*exact_matches, *ordered_fuzzy]
 
 
 def _is_one_typo_apart(left, right):

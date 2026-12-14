@@ -1,9 +1,10 @@
 import unittest
+from unittest.mock import AsyncMock, patch
 
 import bot
 from bubbot.data.game_source_info import get_frame_source_info
 from bubbot.features import menu_system, quiz
-from bubbot.frame_data import avtl_frame_data, cotw_frame_data, ggst_frame_data, mtfs_frame_data
+from bubbot.frame_data import avtl_frame_data, cotw_frame_data, ggst_frame_data, mtfs_frame_data, third_strike_frame_data
 from bubbot.runtime import message_router
 
 
@@ -18,6 +19,7 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
         ggst_frame_data.load_move_image_urls()
         mtfs_frame_data.load_frame_data()
         mtfs_frame_data.load_move_image_urls()
+        third_strike_frame_data.load_frame_data()
 
     def test_tokon_roster_lookups_and_embed(self):
         self.assertGreaterEqual(len(mtfs_frame_data.MTFS_FRAME_DATA), 22)
@@ -87,6 +89,60 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
         self.assertEqual(res["mode"], "frame")
         self.assertEqual(res["rows"][0]["char_key"], "nightmare_korra")
         self.assertTrue(avtl_frame_data.get_move_image_url(res["rows"][0]))
+
+    def test_trailing_chatter_matches_moves_without_false_positives(self):
+        avtl_res = avtl_frame_data.find_moves_in_text(
+            "wow i really wish someone would give me nightmare korra 6c hitbox rn bro"
+        )
+        self.assertEqual(avtl_res["mode"], "gif")
+        self.assertEqual(avtl_res["rows"][0]["char_key"], "nightmare_korra")
+        self.assertEqual(avtl_res["rows"][0]["numCmd"], "6C")
+
+        ggst_res = ggst_frame_data.find_moves_in_text(
+            "wow i really wish someone would give me ky far slash hitbox rn bro"
+        )
+        self.assertEqual(ggst_res["rows"][0]["numCmd"], "f.S")
+
+        cotw_res = cotw_frame_data.find_moves_in_text(
+            "man i wish someone would show me cotw draken 2c rn bro"
+        )
+        self.assertEqual(cotw_res["rows"][0]["char_key"], "ken_draken_ryuguji")
+        self.assertEqual(cotw_res["rows"][0]["numCmd"], "cr.C")
+
+        mtfs_res = mtfs_frame_data.find_moves_in_text(
+            "wow i really wish someone would give me spidey 5h hitbox rn bro"
+        )
+        self.assertEqual(mtfs_res["mode"], "gif")
+        self.assertEqual(mtfs_res["rows"][0]["char_key"], "spider_man")
+        self.assertEqual(mtfs_res["rows"][0]["numCmd"], "5H")
+
+        # Chatter with a character name but no move must stay empty.
+        chatter = avtl_frame_data.find_moves_in_text(
+            "wow i really wish someone would give me nightmare korra rn bro"
+        )
+        self.assertEqual(chatter["rows"], [])
+
+        for module, text in (
+            (ggst_frame_data, "sol is so annoying to fight against"),
+            (avtl_frame_data, "korra season 2 was mid"),
+            (third_strike_frame_data, "dudley has the best theme song in the whole series"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(module.find_moves_in_text(text)["rows"], [])
+
+
+class FrameResolverNonSF6InferenceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_untagged_non_sf6_character_passes_game_to_frame_resolver(self):
+        avtl_frame_data.load_frame_data()
+        msg = type("Message", (), {"content": "<@1> whats nightmare korras low sweep"})()
+        resolve_mock = AsyncMock(return_value=True)
+        with (
+            patch.object(message_router.frame_rankings, "is_ranking", lambda _text: False),
+            patch.object(message_router.frame_resolver, "resolve_and_rerun", resolve_mock),
+            patch.object(message_router.sfstats_bridge, "_get_session", lambda: None),
+        ):
+            self.assertTrue(await message_router._resolve_with_decisions_now(msg))
+        self.assertEqual(resolve_mock.await_args.kwargs["tagged"], ("avtl",))
 
 
 if __name__ == "__main__":

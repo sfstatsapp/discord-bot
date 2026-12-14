@@ -161,7 +161,10 @@ def match_rows_by_name_substring(
         if use_num_cmd:
             fields.append(num_cmd_field)
         haystack = row_field_haystack(row, fields)
-        if words in haystack:
+        if len(words) < 4:
+            if re.search(rf"(?<![a-z0-9]){re.escape(words)}(?![a-z0-9])", haystack):
+                matches.append(row)
+        elif words in haystack:
             matches.append(row)
     return matches
 
