@@ -6,11 +6,6 @@ import re
 from bubbot.utils.character_lookup import find_aliases_in_text
 from bubbot.utils.text_utils import compact_key, remove_first_token_sequence as remove_first_token_sequence_shared
 
-try:
-    from bubbot.data.sf6_ufd_gif_urls import SF6_UFD_GIF_URLS
-except ImportError:
-    SF6_UFD_GIF_URLS = {}
-
 CHARACTER_ALIASES = {}
 FRAME_DATA = {}
 HITBOX_GIF_DATA = {}
@@ -133,36 +128,10 @@ def parse_local_hitbox_gif_filename(filename):
     return parsed
 
 
-def hitbox_gif_data_from_urls(character_lookup, urls=None):
-    """The hitbox gifs from the generated Ultimate Frame Data links alone, for hosts without sf6frames/:
-    the same rows the folder scan builds, keyed by the same file names, linking the hosted gifs."""
-    gif_data = {}
-    for (char_name, file_name), url in sorted((urls if urls is not None else SF6_UFD_GIF_URLS).items(),
-                                              key=lambda item: (item[0][0], item[0][1].lower())):
-        char_key = character_lookup.get(normalize_char_name(char_name))
-        parsed = parse_local_hitbox_gif_filename(file_name)
-        url = str(url or "").strip()
-        if not char_key or not parsed or not url:
-            continue
-        gif_data.setdefault(char_key, []).append(
-            {
-                "moveName": parsed["moveName"],
-                "numCmd": parsed["numCmd"],
-                "moveLink": url,
-                "localPath": "",
-                "sourceFile": file_name,
-                "drink_level": parsed.get("drink_level"),
-            }
-        )
-    return gif_data
-
-
 def load_local_hitbox_gif_data(character_lookup):
     gif_data = {}
     if not os.path.isdir(LOCAL_HITBOX_GIF_ROOT):
-        gif_data = hitbox_gif_data_from_urls(character_lookup)
-        print(f"Local hitbox gif folder not found: {LOCAL_HITBOX_GIF_ROOT}; "
-              f"using {sum(len(rows) for rows in gif_data.values())} Ultimate Frame Data links")
+        print(f"Local hitbox gif folder not found: {LOCAL_HITBOX_GIF_ROOT}")
         return gif_data
 
     for char_entry in sorted(os.scandir(LOCAL_HITBOX_GIF_ROOT), key=lambda entry: entry.name.lower()):
@@ -180,16 +149,11 @@ def load_local_hitbox_gif_data(character_lookup):
             parsed = parse_local_hitbox_gif_filename(file_entry.name)
             if not parsed:
                 continue
-            remote_url = str(
-                SF6_UFD_GIF_URLS.get((normalize_char_name(char_entry.name), file_entry.name), "")
-                or ""
-            ).strip()
-
             gif_data.setdefault(char_key, []).append(
                 {
                     "moveName": parsed["moveName"],
                     "numCmd": parsed["numCmd"],
-                    "moveLink": remote_url or file_entry.path,
+                    "moveLink": file_entry.path,
                     "localPath": file_entry.path,
                     "sourceFile": file_entry.name,
                     "drink_level": parsed.get("drink_level"),

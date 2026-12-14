@@ -54,10 +54,9 @@ from bubbot.frame_data.frame_output import (
     send_character_stats_response,
     send_frame_embeds_with_views,
     send_frame_table_response,
-    send_gif_links_response,
     send_missing_hitbox_gif_reply,
+    send_sf6_hitbox_response,
 )
-from bubbot.frame_data.gif_lookup import get_frame_row_gif_links
 from bubbot.runtime.config import (
     BASE_DIR,
     LOCAL_HITBOX_GIF_EXTENSIONS,
@@ -1301,10 +1300,8 @@ def _sf6_prompt_reply_deps():
         "normalize_char_name": normalize_char_name,
         "resolve_character_key": resolve_character_key,
         "lookup_frame_data": lookup_frame_data,
-        "lookup_hitbox_gif_link": lookup_hitbox_gif_link,
-        "collect_hitbox_gif_links_from_text": collect_hitbox_gif_links_from_text,
         "send_frame_table_response": send_frame_table_response,
-        "send_gif_links_response": send_gif_links_response,
+        "send_sf6_hitbox_response": send_sf6_hitbox_response,
         "format_frame_data": format_frame_data,
         "find_moves_in_text": find_moves_in_text,
         "reply_and_log_response": _reply_and_log_response,
@@ -1662,7 +1659,6 @@ normalize_num_cmd_token = gif_lookup_module.normalize_num_cmd_token
 extract_button_suffix = gif_lookup_module.extract_button_suffix
 parse_local_hitbox_gif_filename = gif_lookup_module.parse_local_hitbox_gif_filename
 load_local_hitbox_gif_data = gif_lookup_module.load_local_hitbox_gif_data
-get_existing_local_gif_asset_paths = gif_lookup_module.get_existing_local_gif_asset_paths
 normalize_move_name_for_gif_text = gif_lookup_module.normalize_move_name_for_gif_text
 move_name_match_tokens = gif_lookup_module.move_name_match_tokens
 build_num_cmd_candidates_for_gif = gif_lookup_module.build_num_cmd_candidates_for_gif
@@ -1719,8 +1715,6 @@ def configure_extracted_modules():
         is_missing_attack_range_value=is_missing_attack_range_value,
         truncate_message=truncate_message,
         send_deleted_message_failsafe=send_deleted_message_failsafe,
-        get_frame_row_gif_links=gif_lookup_module.get_frame_row_gif_links,
-        get_existing_local_gif_asset_paths=gif_lookup_module.get_existing_local_gif_asset_paths,
         is_deleted_message_reference_error=is_deleted_message_reference_error,
         RANGE_SCROLLS_MISSING_TEXT=RANGE_SCROLLS_MISSING_TEXT,
         FRAME_STATS=FRAME_STATS,
@@ -3413,56 +3407,9 @@ async def _handle_message(message):
                         print(f"Missing-scrolls both reply error: {reply_error}", flush=True)
                 return
 
-            frame_table_already_sent = False
             if fd_context_rows:
+                # The frame card already shows the SuperCombo image.
                 _record_frame_data_ids(await send_frame_table_response(message, fd_context_rows, fd_context_data))
-                frame_table_already_sent = True
-
-                gif_frame_rows = fd_context_rows
-                if wants_comparison and fd_context_rows:
-                    comparison_rows = []
-                    seen_comparison_chars = set()
-                    for row in fd_context_rows:
-                        row_char = normalize_char_name(row.get("char_name", ""))
-                        if not row_char or row_char in seen_comparison_chars:
-                            continue
-                        seen_comparison_chars.add(row_char)
-                        comparison_rows.append(row)
-                    if len(comparison_rows) >= 2:
-                        gif_frame_rows = comparison_rows
-
-                gif_limit = gif_lookup_module.DISCORD_ATTACHMENT_LIMIT
-                if wants_comparison and gif_frame_rows:
-                    gif_limit = max(gif_limit, len(gif_frame_rows))
-
-                gif_links = collect_hitbox_gif_links_from_text(
-                    content_no_mentions,
-                    frame_rows=gif_frame_rows,
-                    limit=gif_limit,
-                    prefer_frame_rows=wants_comparison,
-                )
-                if gif_links:
-                    _record_frame_data_ids(await send_gif_links_response(
-                        message,
-                        gif_links,
-                        wants_comparison=wants_comparison,
-                    ))
-                    return
-
-                try:
-                    await send_missing_hitbox_gif_reply(
-                        message,
-                        fd_context_rows,
-                        include_framedata_button=not frame_table_already_sent,
-                        reply_and_log_response=_reply_and_log_response,
-                        record_frame_data_ids=_record_frame_data_ids,
-                    )
-                except Exception as reply_error:
-                    if is_deleted_message_reference_error(reply_error):
-                        print("Missing-gif both reply target deleted. Triggering failsafe.", flush=True)
-                        await send_deleted_message_failsafe(message.channel)
-                    else:
-                        print(f"Missing-gif both reply error: {reply_error}", flush=True)
                 return
 
         if gif_query and frame_command_is_addressed:
@@ -3495,38 +3442,13 @@ async def _handle_message(message):
                 if len(comparison_rows) >= 2:
                     gif_frame_rows = comparison_rows
 
-            gif_limit = gif_lookup_module.DISCORD_ATTACHMENT_LIMIT
-            if wants_comparison and gif_frame_rows:
-                gif_limit = max(gif_limit, len(gif_frame_rows))
-
-            gif_links = collect_hitbox_gif_links_from_text(
-                content_no_mentions,
-                frame_rows=gif_frame_rows,
-                limit=gif_limit,
-                prefer_frame_rows=wants_comparison,
-            )
-            if gif_links:
-                _record_frame_data_ids(await send_gif_links_response(
-                    message,
-                    gif_links,
-                    wants_comparison=wants_comparison,
-                ))
-                return
-
             if fd_context_rows:
-                try:
-                    await send_missing_hitbox_gif_reply(
-                        message,
-                        fd_context_rows,
-                        reply_and_log_response=_reply_and_log_response,
-                        record_frame_data_ids=_record_frame_data_ids,
-                    )
-                except Exception as reply_error:
-                    if is_deleted_message_reference_error(reply_error):
-                        print("Missing-gif reply target deleted. Triggering failsafe.", flush=True)
-                        await send_deleted_message_failsafe(message.channel)
-                    else:
-                        print(f"Missing-gif reply error: {reply_error}", flush=True)
+                _record_frame_data_ids(await send_sf6_hitbox_response(
+                    message,
+                    gif_frame_rows if wants_comparison else gif_frame_rows[:1],
+                    reply_and_log_response=_reply_and_log_response,
+                    record_frame_data_ids=_record_frame_data_ids,
+                ))
                 return
 
         if missing_scrolls_query:

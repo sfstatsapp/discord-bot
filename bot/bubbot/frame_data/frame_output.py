@@ -20,7 +20,6 @@ from bubbot.frame_data.sf6_character_stats import (
 )
 from bubbot.runtime.config import FRAME_DATA_ERROR_CONTACT_TEXT, MISSING_HITBOX_GIF_TEXT
 from bubbot.utils.text_utils import compact_key
-from bubbot.frame_data.gif_lookup import DISCORD_ATTACHMENT_LIMIT
 from bubbot.utils.sfstats_style import ACTION, ACTIVE, BRAND, toggle_style
 from bubbot.utils.emoji_text import strip_embed_emojis
 
@@ -30,8 +29,6 @@ normalize_char_name = None
 is_missing_attack_range_value = None
 truncate_message = None
 send_deleted_message_failsafe = None
-get_frame_row_gif_links = None
-get_existing_local_gif_asset_paths = None
 is_deleted_message_reference_error = None
 RANGE_SCROLLS_MISSING_TEXT = "the range of that move is not on the supercombo scrolls"
 RANGE_SCROLLS_MISSING_TABLE_TEXT = "missing"
@@ -450,75 +447,6 @@ async def send_missing_hitbox_gif_reply(
     return sent
 
 
-class FrameDataGifButton(discord.ui.Button):
-    def __init__(self, row, gif_links, showing_gif=False):
-        super().__init__(
-            label="Hide Image" if showing_gif else "Show GIF",
-            style=toggle_style(showing_gif),
-            disabled=not gif_links,
-        )
-        self.frame_row = row
-        self.gif_links = list(gif_links or [])
-        self.original_image_url = get_sf6_move_image_url(row)
-        self.showing_gif = bool(showing_gif and self.gif_links)
-
-    async def callback(self, interaction: discord.Interaction):
-        move_name = str((self.frame_row or {}).get("moveName", "This move")).strip() or "This move"
-        if not self.gif_links:
-            view = MissingHitboxGifView(
-                [self.frame_row],
-                owner_id=getattr(interaction.user, "id", None),
-            )
-            await interaction.response.send_message(
-                f"I have frame data for {move_name} but no hitbox gif link yet. "
-                f"{FRAME_DATA_ERROR_CONTACT_TEXT}",
-                view=view,
-                ephemeral=True,
-            )
-            return
-
-        asset_paths = get_existing_local_gif_asset_paths(self.gif_links, limit=DISCORD_ATTACHMENT_LIMIT)
-        if asset_paths:
-            if interaction.message and interaction.message.embeds:
-                embed = discord.Embed.from_dict(interaction.message.embeds[0].to_dict())
-            else:
-                embed = build_frame_embed(self.frame_row)
-
-            if self.showing_gif:
-                self.label = "Show GIF"
-                self.style = ACTION
-                self.showing_gif = False
-                if hasattr(self.view, "build_embed"):
-                    embed = self.view.build_embed()
-                else:
-                    embed.set_image(url=self.original_image_url)
-                    embed.set_thumbnail(url=None)
-                await interaction.response.edit_message(embed=embed, attachments=[], view=self.view)
-                return
-
-            asset_path = asset_paths[0]
-            filename = os.path.basename(asset_path)
-            embed.set_thumbnail(url=None)
-            embed.set_image(url=f"attachment://{filename}")
-            self.label = "Hide Image"
-            self.style = ACTIVE
-            self.showing_gif = True
-            if hasattr(self.view, "build_embed"):
-                embed = self.view.build_embed()
-            await interaction.response.edit_message(
-                embed=embed,
-                attachments=[discord.File(asset_path, filename=filename)],
-                view=self.view,
-            )
-            return
-
-        if len(self.gif_links) == 1:
-            await interaction.response.send_message(self.gif_links[0])
-            return
-
-        await interaction.response.send_message("\n".join(self.gif_links))
-
-
 async def _edit_frame_data_view(interaction, view, attachments):
     await interaction.response.defer()
     existing_attachments = list(getattr(getattr(interaction, "message", None), "attachments", []) or [])
@@ -845,42 +773,53 @@ async def send_frame_table_response(message, rows, data_text=None):
     return sent_ids
 
 
-async def send_gif_links_response(message, gif_links, wants_comparison=False):
-    if not gif_links:
-        return []
+async def send_sf6_hitbox_response(
+    message,
+    rows,
+    *,
+    reply_and_log_response=None,
+    record_frame_data_ids=None,
+):
+    """Answer an SF6 gif or hitbox request with each move's SuperCombo image."""
+    from bubbot.features.failed_prompt_report import attach_frame_report_button, stamp_report_context_on_sent
+
+    matched = [(row, get_sf6_move_image_url(row)) for row in iter_unique_frame_rows(rows or [])]
+    matched = [(row, image_url) for row, image_url in matched if image_url][:10]
     try:
-        remote_links = [
-            str(link).strip()
-            for link in gif_links
-            if str(link or "").strip().lower().startswith(("https://", "http://"))
-        ]
-        if remote_links:
-            links_to_send = remote_links if wants_comparison else remote_links[:1]
-            sent = await message.reply("\n".join(links_to_send))
-            return [sent.id]
+        if not matched:
+            await send_missing_hitbox_gif_reply(
+                message,
+                rows,
+                reply_and_log_response=reply_and_log_response,
+                record_frame_data_ids=record_frame_data_ids,
+            )
+            return []
 
-        asset_limit = len(gif_links) if wants_comparison else 1
-        asset_paths = get_existing_local_gif_asset_paths(gif_links, limit=asset_limit)
-        if asset_paths:
-            if wants_comparison and len(asset_paths) > 1:
-                sent = await message.reply(
-                    files=[discord.File(path, filename=os.path.basename(path)) for path in asset_paths]
-                )
-            else:
-                sent = await message.reply(
-                    file=discord.File(asset_paths[0], filename=os.path.basename(asset_paths[0]))
-                )
-            return [sent.id]
+        embeds = []
+        for row, image_url in matched:
+            embed = discord.Embed(
+                title=truncate_embed_value(str(row.get("char_name", "Unknown")), 256),
+                description=truncate_embed_value(f"{row.get('moveName', 'Unknown')} ({row.get('numCmd', '?')})", 4096),
+                colour=BRAND,
+            )
+            embed.set_image(url=image_url)
+            embeds.append(strip_embed_emojis(embed))
 
-        if wants_comparison and len(gif_links) > 1:
-            sent = await message.reply("\n".join(gif_links))
-        else:
-            sent = await message.reply(gif_links[0])
+        view = discord.ui.View(timeout=None)
+        attach_frame_report_button(
+            view,
+            game="sf6",
+            row=matched[0][0],
+            source_message=message,
+            prompt=str(getattr(message, "content", "") or ""),
+        )
+        sent = await message.reply(embeds=embeds, view=view)
+        stamp_report_context_on_sent(view, sent)
         return [sent.id]
     except Exception as reply_error:
         if is_deleted_message_reference_error(reply_error):
-            print("Hitbox gif reply target deleted. Triggering failsafe.", flush=True)
+            print("Hitbox image reply target deleted. Triggering failsafe.", flush=True)
             await send_deleted_message_failsafe(message.channel)
         else:
-            print(f"Hitbox gif reply error: {reply_error}", flush=True)
+            print(f"Hitbox image reply error: {reply_error}", flush=True)
     return []
