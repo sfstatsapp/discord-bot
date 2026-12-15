@@ -154,14 +154,11 @@ async def handle_special_strength_reply(
         return False
 
     FRAME_DATA = deps["FRAME_DATA"]
-    send_missing_hitbox_gif_reply = deps["send_missing_hitbox_gif_reply"]
     normalize_char_name = deps["normalize_char_name"]
     resolve_character_key = deps["resolve_character_key"]
     lookup_frame_data = deps["lookup_frame_data"]
-    lookup_hitbox_gif_link = deps["lookup_hitbox_gif_link"]
-    collect_hitbox_gif_links_from_text = deps["collect_hitbox_gif_links_from_text"]
     send_frame_table_response = deps["send_frame_table_response"]
-    send_gif_links_response = deps["send_gif_links_response"]
+    send_sf6_hitbox_response = deps["send_sf6_hitbox_response"]
     format_frame_data = deps["format_frame_data"]
     find_moves_in_text = deps["find_moves_in_text"]
     reply_and_log_response = deps.get("reply_and_log_response")
@@ -170,14 +167,6 @@ async def handle_special_strength_reply(
         if reply_and_log_response:
             return await reply_and_log_response(message, text, "missing_scrolls")
         return await message.reply(text)
-
-    async def send_missing_gif_reply(rows, *, include_framedata_button=True):
-        return await send_missing_hitbox_gif_reply(
-            message,
-            rows,
-            include_framedata_button=include_framedata_button,
-            reply_and_log_response=reply_and_log_response,
-        )
 
     char_match = re.search(r"Special Strength Options \(([^)]+)\)", replied_context)
     char_hint = char_match.group(1).strip() if char_match else ""
@@ -289,37 +278,9 @@ async def handle_special_strength_reply(
                     direct_row = lookup_frame_data(resolved_char, direct_value)
                 if direct_row:
                     if special_request_mode == "gif":
-                        gif_links = []
-                        direct_link = lookup_hitbox_gif_link(direct_row)
-                        if direct_link:
-                            gif_links.append(direct_link)
-                        else:
-                            gif_links = collect_hitbox_gif_links_from_text(
-                                f"{char_hint} {direct_value} gif",
-                                frame_rows=[direct_row],
-                                limit=1,
-                            )
-                        if gif_links:
-                            await message.reply(gif_links[0])
-                        else:
-                            await send_missing_gif_reply([direct_row])
-                    elif special_request_mode == "both":
-                        await send_frame_table_response(message, [direct_row], format_frame_data(direct_row))
-                        gif_links = []
-                        direct_link = lookup_hitbox_gif_link(direct_row)
-                        if direct_link:
-                            gif_links.append(direct_link)
-                        else:
-                            gif_links = collect_hitbox_gif_links_from_text(
-                                f"{char_hint} {direct_value} gif",
-                                frame_rows=[direct_row],
-                                limit=1,
-                            )
-                        if gif_links:
-                            await send_gif_links_response(message, gif_links)
-                        else:
-                            await send_missing_gif_reply([direct_row], include_framedata_button=False)
+                        await send_sf6_hitbox_response(message, [direct_row], reply_and_log_response=reply_and_log_response)
                     else:
+                        # A "gif framedata" card already shows the SuperCombo image.
                         await send_frame_table_response(message, [direct_row], format_frame_data(direct_row))
                     return True
         special_query = f"{char_hint} {selected_value}".strip()
@@ -359,39 +320,10 @@ async def handle_special_strength_reply(
         remember_special_strength_prompt_mode(sent_prompt.id, special_request_mode)
         return True
     if special_request_mode == "gif" and special_rows:
-        gif_links = []
-        if len(special_rows) == 1:
-            direct_link = lookup_hitbox_gif_link(special_rows[0])
-            if direct_link:
-                gif_links.append(direct_link)
-        if not gif_links:
-            gif_links = collect_hitbox_gif_links_from_text(
-                special_query,
-                frame_rows=special_rows,
-                limit=1,
-            )
-        if gif_links:
-            await message.reply(gif_links[0])
-            return True
-        await send_missing_gif_reply(special_rows)
+        await send_sf6_hitbox_response(message, special_rows[:1], reply_and_log_response=reply_and_log_response)
         return True
     if special_request_mode == "both" and special_rows:
         await send_frame_table_response(message, special_rows, special_data)
-        gif_links = []
-        if len(special_rows) == 1:
-            direct_link = lookup_hitbox_gif_link(special_rows[0])
-            if direct_link:
-                gif_links.append(direct_link)
-        if not gif_links:
-            gif_links = collect_hitbox_gif_links_from_text(
-                special_query,
-                frame_rows=special_rows,
-                limit=1,
-            )
-        if gif_links:
-            await send_gif_links_response(message, gif_links)
-            return True
-        await send_missing_gif_reply(special_rows, include_framedata_button=False)
         return True
     if special_payload.get("mode") == "frame" and special_rows and special_data:
         await send_frame_table_response(message, special_rows, special_data)

@@ -65,31 +65,36 @@ class _FakeInteraction:
         self.edit_calls.append(kwargs)
 
 
-class _LinkMessage:
+class _ImageMessage:
+    content = "yasmine 5mk gif"
+    author = type("Author", (), {"id": 1})()
+
     def __init__(self):
         self.replies = []
 
-    async def reply(self, content):
-        self.replies.append(content)
+    async def reply(self, content=None, **kwargs):
+        self.replies.append({"content": content, **kwargs})
         return _SentMessage()
 
 
 class FrameEmbedOutputTests(unittest.IsolatedAsyncioTestCase):
-    async def test_remote_gif_url_is_preferred_over_local_backup(self):
-        message = _LinkMessage()
+    async def test_sf6_gif_request_replies_with_the_supercombo_image_only(self):
+        message = _ImageMessage()
+        image_url = "https://wiki.supercombo.gg/images/yasmine_5mk.png"
+        row = {"char_name": "Yasmine", "moveName": "Stand MK", "numCmd": "5MK"}
 
-        with patch("bubbot.frame_data.frame_output.get_existing_local_gif_asset_paths") as local_lookup:
-            sent_ids = await frame_output.send_gif_links_response(
-                message,
-                ["/local/backup.gif", "https://ultimateframedata.com/sf6/hitboxes/alex/alex-prowler-hp.gif"],
-            )
+        with (
+            patch.object(frame_output, "get_sf6_move_image_url", return_value=image_url),
+            patch("bubbot.features.failed_prompt_report.stamp_report_context_on_sent"),
+        ):
+            sent_ids = await frame_output.send_sf6_hitbox_response(message, [row])
 
         self.assertEqual([123], sent_ids)
-        self.assertEqual(
-            ["https://ultimateframedata.com/sf6/hitboxes/alex/alex-prowler-hp.gif"],
-            message.replies,
-        )
-        local_lookup.assert_not_called()
+        reply = message.replies[0]
+        self.assertIsNone(reply["content"])
+        self.assertNotIn("files", reply)
+        self.assertEqual([image_url], [embed.image.url for embed in reply["embeds"]])
+        self.assertEqual(["bub_failed_prompt_report"], [item.custom_id for item in reply["view"].children])
 
     async def test_panel_toggle_defers_and_reuses_existing_attachments(self):
         existing_attachment = object()
