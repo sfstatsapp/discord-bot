@@ -357,6 +357,49 @@ AVTL_MOVE_IMAGE_URLS = {
     "jc": "https://wiki.supercombo.gg/images/thumb/d/db/AL_Sokka_JC.png/300px-AL_Sokka_JC.png",
     "whileguardingcd": "https://wiki.supercombo.gg/images/thumb/2/29/AL_Sokka_5C_1.png/300px-AL_Sokka_5C_1.png"
   },
+  "tagah": {
+    "214a": "https://wiki.supercombo.gg/images/thumb/9/9b/AL_Tagah_214X.png/300px-AL_Tagah_214X.png",
+    "214abc": "https://wiki.supercombo.gg/images/thumb/8/81/Tagah_214ABC.png/300px-Tagah_214ABC.png",
+    "214b": "https://wiki.supercombo.gg/images/thumb/9/9b/AL_Tagah_214X.png/300px-AL_Tagah_214X.png",
+    "214c": "https://wiki.supercombo.gg/images/thumb/9/9b/AL_Tagah_214X.png/300px-AL_Tagah_214X.png",
+    "214xwithfuriouscurrentactive": "https://wiki.supercombo.gg/images/thumb/9/98/AL_Tagah_214X_2.png/300px-AL_Tagah_214X_2.png",
+    "214xx": "https://wiki.supercombo.gg/images/thumb/2/28/AL_Tagah_214XX.png/300px-AL_Tagah_214XX.png",
+    "236abc": "https://wiki.supercombo.gg/images/thumb/6/61/Tagah_236ABC.png/300px-Tagah_236ABC.png",
+    "2a": "https://wiki.supercombo.gg/images/thumb/a/a2/AL_Tagah_2A.png/300px-AL_Tagah_2A.png",
+    "2b": "https://wiki.supercombo.gg/images/thumb/a/a0/AL_Tagah_2B.png/300px-AL_Tagah_2B.png",
+    "2c": "https://wiki.supercombo.gg/images/thumb/b/bc/AL_Tagah_2C_1.png/300px-AL_Tagah_2C_1.png",
+    "2d": "https://wiki.supercombo.gg/images/thumb/5/55/AL_Tagah_2D.png/300px-AL_Tagah_2D.png",
+    "4c": "https://wiki.supercombo.gg/images/thumb/a/a7/AL_Tagah_4C.png/300px-AL_Tagah_4C.png",
+    "4d": "https://wiki.supercombo.gg/images/thumb/5/55/AL_Tagah_4D.png/300px-AL_Tagah_4D.png",
+    "4d8": "https://wiki.supercombo.gg/images/thumb/2/2e/AL_Tagah_4D8.png/300px-AL_Tagah_4D8.png",
+    "4holdd": "https://wiki.supercombo.gg/images/thumb/5/55/AL_Tagah_4D.png/300px-AL_Tagah_4D.png",
+    "4holdd8": "https://wiki.supercombo.gg/images/thumb/2/2e/AL_Tagah_4D8.png/300px-AL_Tagah_4D8.png",
+    "5a": "https://wiki.supercombo.gg/images/thumb/1/1b/AL_Tagah_5A.png/300px-AL_Tagah_5A.png",
+    "5aa": "https://wiki.supercombo.gg/images/thumb/b/bc/AL_Tagah_5AA.png/300px-AL_Tagah_5AA.png",
+    "5b": "https://wiki.supercombo.gg/images/thumb/0/0d/AL_Tagah_5B.png/300px-AL_Tagah_5B.png",
+    "5c": "https://wiki.supercombo.gg/images/thumb/0/04/AL_Tagah_5C.png/300px-AL_Tagah_5C.png",
+    "5d": "https://wiki.supercombo.gg/images/thumb/5/53/AL_Tagah_5D.png/300px-AL_Tagah_5D.png",
+    "5holdc": "https://wiki.supercombo.gg/images/thumb/a/a5/AL_Tagah_5C_Held_1.png/300px-AL_Tagah_5C_Held_1.png",
+    "6d": "https://wiki.supercombo.gg/images/thumb/e/ef/AL_Tagah_6D.png/300px-AL_Tagah_6D.png",
+    "6d8": "https://wiki.supercombo.gg/images/thumb/1/15/AL_Tagah_6D8.png/300px-AL_Tagah_6D8.png",
+    "6holdd": "https://wiki.supercombo.gg/images/thumb/e/ef/AL_Tagah_6D.png/300px-AL_Tagah_6D.png",
+    "6holdd8": "https://wiki.supercombo.gg/images/thumb/1/15/AL_Tagah_6D8.png/300px-AL_Tagah_6D8.png",
+    "ad": "https://wiki.supercombo.gg/images/thumb/7/73/AL_Tagah_AD.png/300px-AL_Tagah_AD.png",
+    "hold46a": "https://wiki.supercombo.gg/images/thumb/6/66/AL_Tagah_46A.png/300px-AL_Tagah_46A.png",
+    "hold46b": "https://wiki.supercombo.gg/images/thumb/d/d2/AL_Tagah_46B.png/300px-AL_Tagah_46B.png",
+    "hold46c": "https://wiki.supercombo.gg/images/thumb/9/90/AL_Tagah_46C.png/300px-AL_Tagah_46C.png",
+    "hold46xx": "https://wiki.supercombo.gg/images/thumb/3/3d/AL_Tagah_46XX.png/300px-AL_Tagah_46XX.png",
+    "j214a": "https://wiki.supercombo.gg/images/thumb/2/24/AL_Tagah_j214X.png/300px-AL_Tagah_j214X.png",
+    "j214b": "https://wiki.supercombo.gg/images/thumb/2/24/AL_Tagah_j214X.png/300px-AL_Tagah_j214X.png",
+    "j214cwithfuriouscurrentactive": "https://wiki.supercombo.gg/images/thumb/5/57/AL_Tagah_j214C.png/300px-AL_Tagah_j214C.png",
+    "j214xx": "https://wiki.supercombo.gg/images/thumb/2/28/AL_Tagah_214XX.png/300px-AL_Tagah_214XX.png",
+    "ja": "https://wiki.supercombo.gg/images/thumb/f/f5/AL_Tagah_jA.png/300px-AL_Tagah_jA.png",
+    "jad": "https://wiki.supercombo.gg/images/thumb/1/1e/AL_Tagah_jAD.png/300px-AL_Tagah_jAD.png",
+    "jb": "https://wiki.supercombo.gg/images/thumb/8/8f/AL_Tagah_jB.png/300px-AL_Tagah_jB.png",
+    "jc": "https://wiki.supercombo.gg/images/thumb/6/6e/AL_Tagah_jC.png/300px-AL_Tagah_jC.png",
+    "jd": "https://wiki.supercombo.gg/images/thumb/9/99/AL_Tagah_jD.png/300px-AL_Tagah_jD.png",
+    "jholdd": "https://wiki.supercombo.gg/images/thumb/9/99/AL_Tagah_jD.png/300px-AL_Tagah_jD.png"
+  },
   "toph": {
     "214a": "https://wiki.supercombo.gg/images/thumb/7/72/AL_Toph_214A.png/300px-AL_Toph_214A.png",
     "214abc": "https://wiki.supercombo.gg/images/thumb/d/d5/AL_Toph_214ABC_1.png/300px-AL_Toph_214ABC_1.png",
@@ -1583,6 +1626,158 @@ AVTL_HITBOX_DATA = {
       "https://wiki.supercombo.gg/images/thumb/b/b6/AL_Sokka_JC_Hitbox_3.png/300px-AL_Sokka_JC_Hitbox_3.png"
     ]
   },
+  "tagah": {
+    "214a": [
+      "https://wiki.supercombo.gg/images/thumb/2/22/AL_Tagah_214X_Hitbox.png/300px-AL_Tagah_214X_Hitbox.png"
+    ],
+    "214abc": [
+      "https://wiki.supercombo.gg/images/thumb/5/5e/Tagah_214ABC_Hitbox_1.png/300px-Tagah_214ABC_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/e/ef/Tagah_214ABC_Hitbox_2.png/300px-Tagah_214ABC_Hitbox_2.png"
+    ],
+    "214b": [
+      "https://wiki.supercombo.gg/images/thumb/2/22/AL_Tagah_214X_Hitbox.png/300px-AL_Tagah_214X_Hitbox.png"
+    ],
+    "214c": [
+      "https://wiki.supercombo.gg/images/thumb/2/22/AL_Tagah_214X_Hitbox.png/300px-AL_Tagah_214X_Hitbox.png"
+    ],
+    "214xwithfuriouscurrentactive": [
+      "https://wiki.supercombo.gg/images/thumb/6/65/AL_Tagah_214X_2_Hitbox.png/300px-AL_Tagah_214X_2_Hitbox.png"
+    ],
+    "214xx": [
+      "https://wiki.supercombo.gg/images/thumb/9/9c/AL_Tagah_214XX_Hitbox_1.png/300px-AL_Tagah_214XX_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/f/f4/AL_Tagah_214XX_Hitbox_2.png/300px-AL_Tagah_214XX_Hitbox_2.png"
+    ],
+    "236abc": [
+      "https://wiki.supercombo.gg/images/thumb/c/c1/Tagah_236ABC_Hitbox.png/300px-Tagah_236ABC_Hitbox.png"
+    ],
+    "2a": [
+      "https://wiki.supercombo.gg/images/thumb/5/57/AL_Tagah_2A_Hitbox.png/300px-AL_Tagah_2A_Hitbox.png"
+    ],
+    "2b": [
+      "https://wiki.supercombo.gg/images/thumb/7/72/AL_Tagah_2B_Hitbox.png/300px-AL_Tagah_2B_Hitbox.png"
+    ],
+    "2c": [
+      "https://wiki.supercombo.gg/images/thumb/a/a4/AL_Tagah_2C_1_Hitbox_1.png/300px-AL_Tagah_2C_1_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/c/c4/Tagah_2C_1_Hitbox_2.png/300px-Tagah_2C_1_Hitbox_2.png",
+      "https://wiki.supercombo.gg/images/thumb/2/2b/AL_Tagah_2C_2_Hitbox.png/300px-AL_Tagah_2C_2_Hitbox.png"
+    ],
+    "2d": [
+      "https://wiki.supercombo.gg/images/thumb/9/9d/Tagah_2D_Hitbox.png/300px-Tagah_2D_Hitbox.png"
+    ],
+    "4c": [
+      "https://wiki.supercombo.gg/images/thumb/b/bd/AL_Tagah_4C_Hitbox_1.png/300px-AL_Tagah_4C_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/e/e2/AL_Tagah_4C_Hitbox_2.png/300px-AL_Tagah_4C_Hitbox_2.png"
+    ],
+    "4d": [
+      "https://wiki.supercombo.gg/images/thumb/8/8b/AL_Tagah_4D_Hitbox.png/300px-AL_Tagah_4D_Hitbox.png"
+    ],
+    "4d8": [
+      "https://wiki.supercombo.gg/images/thumb/6/6c/AL_Tagah_4D8_Hitbox.png/300px-AL_Tagah_4D8_Hitbox.png"
+    ],
+    "4holdd": [
+      "https://wiki.supercombo.gg/images/thumb/8/8b/AL_Tagah_4D_Hitbox.png/300px-AL_Tagah_4D_Hitbox.png"
+    ],
+    "4holdd8": [
+      "https://wiki.supercombo.gg/images/thumb/6/6c/AL_Tagah_4D8_Hitbox.png/300px-AL_Tagah_4D8_Hitbox.png"
+    ],
+    "5a": [
+      "https://wiki.supercombo.gg/images/thumb/8/85/AL_Tagah_5A_Hitbox.png/300px-AL_Tagah_5A_Hitbox.png"
+    ],
+    "5aa": [
+      "https://wiki.supercombo.gg/images/thumb/0/0b/AL_Tagah_5AA_Hitbox.png/300px-AL_Tagah_5AA_Hitbox.png"
+    ],
+    "5b": [
+      "https://wiki.supercombo.gg/images/thumb/5/50/AL_Tagah_5B_Hitbox_1.png/300px-AL_Tagah_5B_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/c/c3/AL_Tagah_5B_Hitbox_2.png/300px-AL_Tagah_5B_Hitbox_2.png"
+    ],
+    "5c": [
+      "https://wiki.supercombo.gg/images/thumb/3/30/AL_Tagah_5C_Hitbox.png/300px-AL_Tagah_5C_Hitbox.png"
+    ],
+    "5d": [
+      "https://wiki.supercombo.gg/images/thumb/d/d7/AL_Tagah_5D_Hitbox.png/300px-AL_Tagah_5D_Hitbox.png"
+    ],
+    "5holdc": [
+      "https://wiki.supercombo.gg/images/thumb/8/8d/AL_Tagah_5C_Held_Hitbox.png/300px-AL_Tagah_5C_Held_Hitbox.png"
+    ],
+    "6d": [
+      "https://wiki.supercombo.gg/images/thumb/4/40/AL_Tagah_6D_Hitbox.png/300px-AL_Tagah_6D_Hitbox.png"
+    ],
+    "6d8": [
+      "https://wiki.supercombo.gg/images/thumb/e/e1/AL_Tagah_6D8_Hitbox.png/300px-AL_Tagah_6D8_Hitbox.png"
+    ],
+    "6holdd": [
+      "https://wiki.supercombo.gg/images/thumb/4/40/AL_Tagah_6D_Hitbox.png/300px-AL_Tagah_6D_Hitbox.png"
+    ],
+    "6holdd8": [
+      "https://wiki.supercombo.gg/images/thumb/e/e1/AL_Tagah_6D8_Hitbox.png/300px-AL_Tagah_6D8_Hitbox.png"
+    ],
+    "ad": [
+      "https://wiki.supercombo.gg/images/thumb/f/f5/AL_Tagah_AD_Hitbox.png/300px-AL_Tagah_AD_Hitbox.png"
+    ],
+    "hold46a": [
+      "https://wiki.supercombo.gg/images/thumb/2/2a/AL_Tagah_46A_Hitbox_1.png/300px-AL_Tagah_46A_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/4/49/AL_Tagah_46A_Hitbox_2.png/300px-AL_Tagah_46A_Hitbox_2.png",
+      "https://wiki.supercombo.gg/images/thumb/c/c0/AL_Tagah_46A_Hitbox_3.png/300px-AL_Tagah_46A_Hitbox_3.png"
+    ],
+    "hold46b": [
+      "https://wiki.supercombo.gg/images/thumb/d/db/AL_Tagah_46B_Hitbox_1.png/300px-AL_Tagah_46B_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/d/d8/AL_Tagah_46B_Hitbox_2.png/300px-AL_Tagah_46B_Hitbox_2.png",
+      "https://wiki.supercombo.gg/images/thumb/0/0e/AL_Tagah_46B_Hitbox_3.png/300px-AL_Tagah_46B_Hitbox_3.png"
+    ],
+    "hold46c": [
+      "https://wiki.supercombo.gg/images/thumb/7/76/AL_Tagah_46C_Hitbox_1.png/300px-AL_Tagah_46C_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/4/4f/AL_Tagah_46C_Hitbox_2.png/300px-AL_Tagah_46C_Hitbox_2.png",
+      "https://wiki.supercombo.gg/images/thumb/7/70/AL_Tagah_46C_Hitbox_3.png/300px-AL_Tagah_46C_Hitbox_3.png"
+    ],
+    "hold46xx": [
+      "https://wiki.supercombo.gg/images/thumb/1/14/AL_Tagah_46XX_Hitbox_1.png/300px-AL_Tagah_46XX_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/a/ac/AL_Tagah_46XX_Hitbox_2.png/300px-AL_Tagah_46XX_Hitbox_2.png",
+      "https://wiki.supercombo.gg/images/thumb/f/ff/AL_Tagah_46XX_Hitbox_3.png/300px-AL_Tagah_46XX_Hitbox_3.png"
+    ],
+    "j214a": [
+      "https://wiki.supercombo.gg/images/thumb/3/37/AL_Tagah_j214X_Hitbox_1.png/300px-AL_Tagah_j214X_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/5/5a/AL_Tagah_j214X_Hitbox_2.png/300px-AL_Tagah_j214X_Hitbox_2.png"
+    ],
+    "j214b": [
+      "https://wiki.supercombo.gg/images/thumb/3/37/AL_Tagah_j214X_Hitbox_1.png/300px-AL_Tagah_j214X_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/5/5a/AL_Tagah_j214X_Hitbox_2.png/300px-AL_Tagah_j214X_Hitbox_2.png"
+    ],
+    "j214cwithfuriouscurrentactive": [
+      "https://wiki.supercombo.gg/images/thumb/4/42/AL_Tagah_j214C_Hitbox_1.png/300px-AL_Tagah_j214C_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/5/53/AL_Tagah_j214C_Hitbox_2.png/300px-AL_Tagah_j214C_Hitbox_2.png"
+    ],
+    "j214xx": [
+      "https://wiki.supercombo.gg/images/thumb/2/2f/AL_Tagah_j214XX_Hitbox.png/300px-AL_Tagah_j214XX_Hitbox.png"
+    ],
+    "ja": [
+      "https://wiki.supercombo.gg/images/thumb/b/b8/AL_Tagah_jA_Hitbox.png/300px-AL_Tagah_jA_Hitbox.png"
+    ],
+    "jad": [
+      "https://wiki.supercombo.gg/images/thumb/1/1d/AL_Tagah_jAD_Hitbox.png/300px-AL_Tagah_jAD_Hitbox.png"
+    ],
+    "jb": [
+      "https://wiki.supercombo.gg/images/thumb/8/83/AL_Tagah_jB_Hitbox_1.png/300px-AL_Tagah_jB_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/a/a2/AL_Tagah_jB_Hitbox_2.png/300px-AL_Tagah_jB_Hitbox_2.png"
+    ],
+    "jc": [
+      "https://wiki.supercombo.gg/images/thumb/f/fa/AL_Tagah_jC_Hitbox_1.png/300px-AL_Tagah_jC_Hitbox_1.png",
+      "https://wiki.supercombo.gg/images/thumb/6/68/AL_Tagah_jC_Hitbox_2.png/300px-AL_Tagah_jC_Hitbox_2.png"
+    ],
+    "jd": [
+      "https://wiki.supercombo.gg/images/thumb/a/ae/AL_Tagah_jD_Hitbox.png/300px-AL_Tagah_jD_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/7/74/AL_Tagah_j3D_Hitbox.png/300px-AL_Tagah_j3D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/1/12/AL_Tagah_j2D_Hitbox.png/300px-AL_Tagah_j2D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/3/3e/AL_Tagah_j9D_Hitbox.png/300px-AL_Tagah_j9D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/8/8c/AL_Tagah_j8D_Hitbox.png/300px-AL_Tagah_j8D_Hitbox.png"
+    ],
+    "jholdd": [
+      "https://wiki.supercombo.gg/images/thumb/a/ae/AL_Tagah_jD_Hitbox.png/300px-AL_Tagah_jD_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/7/74/AL_Tagah_j3D_Hitbox.png/300px-AL_Tagah_j3D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/1/12/AL_Tagah_j2D_Hitbox.png/300px-AL_Tagah_j2D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/3/3e/AL_Tagah_j9D_Hitbox.png/300px-AL_Tagah_j9D_Hitbox.png",
+      "https://wiki.supercombo.gg/images/thumb/8/8c/AL_Tagah_j8D_Hitbox.png/300px-AL_Tagah_j8D_Hitbox.png"
+    ]
+  },
   "toph": {
     "236a": [
       "https://wiki.supercombo.gg/images/thumb/b/b8/AL_Toph_236X_Hitbox.png/300px-AL_Toph_236X_Hitbox.png"
@@ -2350,6 +2545,47 @@ AVTL_MOVE_NOTES = {
     "jb": "Flow: Mid | Flow Damage: 3",
     "jc": "Flow: Mid | Flow Damage: 4",
     "whileguardingcd": "Flow: Mid | Flow Damage: 6 | Properties: Full Invul F1-21"
+  },
+  "tagah": {
+    "214a": "Properties: Activates Furious Current for about 3 seconds.\nTagah_214B\nTagah_214C",
+    "214abc": "Flow: Mid | Flow Damage: 6 | Properties: Full Invul 1-25",
+    "214b": "Properties: Activates Furious Current for about 5 seconds.",
+    "214c": "Properties: Activates Furious Current for about 10 seconds.",
+    "214xwithfuriouscurrentactive": "Flow: Mid | Flow Damage: 6",
+    "214xx": "Flow: Mid | Flow Damage: 6,6,6,6 | Properties: Full Invul 1-14",
+    "236abc": "Flow: Mid | Flow Damage: 6",
+    "2a": "Flow: Low | Flow Damage: 2\nFlow cancellable on hit and block.",
+    "2b": "Flow: Low | Flow Damage: 3",
+    "2c": "Flow: Mid, Mid | Flow Damage: 4,4",
+    "2d": "Properties: Descending Crush",
+    "4c": "Flow: Mid | Flow Damage: 4",
+    "4d": "Flow: Mid | Flow Damage: 6\nTagah_4D_2",
+    "4d8": "Flow: Mid | Flow Damage: 6\nTagah_4D8_2",
+    "4holdd": "Flow: Mid | Flow Damage: 6",
+    "4holdd8": "Flow: Mid | Flow Damage: 6",
+    "5a": "Flow: Mid | Flow Damage: 2\nFlow cancellable on Hit and Block",
+    "5aa": "Flow: Mid | Flow Damage: 2\nFlow cancellable on Hit and Block",
+    "5b": "Flow: Mid | Flow Damage: 3",
+    "5c": "Flow: Mid | Flow Damage: 4",
+    "5d": "Flow Stance is the universal \"parry\" of Avatar Legends. Attempting one drains 62.5 Chi on use and continues as long as you hold the button. Upon holding the button with no incoming attack for 60 frames you will start to generate Chakra stocks every 60 frames.\nUpon a successful use you will move out of the way of an incoming attack depending on the move\u2019s reaction. Mid attacks will move you backwards, High attacks will make you perform your 2D flow move, and Low attacks will launch your character into the air. Projectiles that hit you will instead get deleted. On a successful use you will also be able to flow cancel.\nFlow Stance is vulnerable to throws, in which doing so will trigger a Critical Throw. Critical throws grant the opponent a bonus Chakra stock as well as enabling your throw to start a combo in most cases.",
+    "6d": "Flow: Mid | Flow Damage: 6\nTagah_6D_2",
+    "6d8": "Flow: Mid | Flow Damage: 6\nTagah_6D8_2",
+    "6holdd": "Flow: Mid | Flow Damage: 6",
+    "6holdd8": "Flow: Mid | Flow Damage: 6",
+    "ad": "Flow: Critical Throw\nTagah_Crit_Throw",
+    "hold46a": "Flow: Mid | Flow Damage: 6\n60 Frame Charge time.",
+    "hold46b": "Flow: Mid | Flow Damage: 6\n60 Frame Charge time.",
+    "hold46c": "Flow: Mid | Flow Damage: 6\n60 Frame Charge time.",
+    "hold46xx": "Flow: Mid | Flow Damage: 6\n60 Frame Charge time.",
+    "j214a": "Flow: High | Flow Damage: 6",
+    "j214b": "Flow: High | Flow Damage: 6",
+    "j214cwithfuriouscurrentactive": "Flow: Mid | Flow Damage: 6",
+    "j214xx": "Flow: Mid | Flow Damage: 6,6",
+    "ja": "Flow: Mid | Flow Damage: 2",
+    "jb": "Flow: Mid | Flow Damage: 3",
+    "jc": "Flow: Mid | Flow Damage: 4",
+    "jd": "Flow: Mid | Flow Damage: 6\nTagah_j.D_2",
+    "jholdd": "Flow: Mid | Flow Damage: 6"
   },
   "toph": {
     "214a": "Toph_214B\nToph_214C\nToph goes into a ready stance, expanding her seismic sense which is visually depicted as white rings travelling across the ground. Toph remains in this ready stance until the rings touch a grounded opponent which leads to her automatic follow-up attack, she cancels into one of her followups, or gets hit.\nAs a stance move, the A version is by far the most important one due to having the fastest startup. The slow shockwave speed will be irrelevant as you will be cancelling the stance or using 214A in a close enough distance that the shockwave speed will not matter.\nIn neutral, 214C is usually used in the event that Toph wants to attempt to counter-zone a grounded opponent, but not very useful as at that distance, it is difficult to confirm into a combo.\nA Ring reaches fullscreen opponent in ~64 frames\nB Ring reaches fullscreen opponent in ~44 frames\nC Ring reaches fullscreen opponent in ~19 frames\nBadgermole Support:\nToph gains acces to Badgermole's Sight Cancel by inputting XD during Badgermole's Sight.\nAdditionally, if any of Badgermole's Sight's followups are cancelled back into Badgermole's Sight, the startup of Badgermole's Sight is reduced by 1 frame",

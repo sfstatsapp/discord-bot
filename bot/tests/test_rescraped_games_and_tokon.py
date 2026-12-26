@@ -84,11 +84,18 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
             self.assertEqual(res["rows"][0]["numCmd"], expected_cmd, query)
 
     def test_avtl_rescrape_and_norra_alias(self):
-        self.assertGreaterEqual(len(avtl_frame_data.AVTL_FRAME_DATA), 12)
+        self.assertGreaterEqual(len(avtl_frame_data.AVTL_FRAME_DATA), 13)
         res = avtl_frame_data.find_moves_in_text("avtl norra 5a")
         self.assertEqual(res["mode"], "frame")
         self.assertEqual(res["rows"][0]["char_key"], "nightmare_korra")
         self.assertTrue(avtl_frame_data.get_move_image_url(res["rows"][0]))
+
+        tagah = avtl_frame_data.find_moves_in_text("tagah 46a")
+        self.assertEqual(tagah["mode"], "frame")
+        self.assertEqual(tagah["rows"][0]["char_key"], "tagah")
+        self.assertEqual(tagah["rows"][0]["numCmd"], "[4]6A")
+        self.assertTrue(avtl_frame_data.get_move_image_url(tagah["rows"][0]))
+        self.assertTrue(avtl_frame_data.get_hitbox_links(tagah["rows"][0]))
 
     def test_trailing_chatter_matches_moves_without_false_positives(self):
         avtl_res = avtl_frame_data.find_moves_in_text(
