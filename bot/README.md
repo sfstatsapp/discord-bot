@@ -43,7 +43,7 @@ A Discord bot with two sides: Street Fighter 6 player stats from [sfstats.app](h
 | BlazBlue Central Fiction | Dustloop ODS | Hitbox images, move notes |
 | City of the Wolves | DreamCancel ODS | Regular move images (no hitbox images available) |
 | Third Strike | SuperCombo ODS | Hitbox images, versioned moves |
-| Mortal Kombat 1 | Kombat Akademy | Playable characters, Kameos, combo routes |
+| Mortal Kombat 1 | SuperCombo Wiki | Playable characters, Kameos, combo routes |
 | Avatar Legends: The Fighting Game | SuperCombo ODS | Hitbox images, move notes |
 
 ## Screenshots
