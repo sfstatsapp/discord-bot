@@ -165,6 +165,13 @@ class FrameResolverNonSF6InferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(message_router._reads_as_frame_data("scorpion vs sub zero"))
         self.assertFalse(message_router._reads_as_frame_data("scorpion profile"))
 
+        # Brutalities (every fighter's D+2 "The Klassic") are excluded from NL lookup.
+        d2 = mk1_frame_data.find_moves_in_text("scorpion d2")
+        self.assertEqual(d2["mode"], "frame")
+        self.assertEqual(len(d2["rows"]), 1)
+        self.assertEqual(d2["rows"][0]["moveName"], "Rising Kunai")
+        self.assertEqual(mk1_frame_data.find_moves_in_text("scorpion the klassic")["rows"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
