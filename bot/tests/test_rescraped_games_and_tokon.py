@@ -151,6 +151,20 @@ class FrameResolverNonSF6InferenceTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(await message_router._resolve_with_decisions_now(msg))
         self.assertEqual(resolve_mock.await_args.kwargs["tagged"], ("avtl",))
 
+    def test_untagged_non_sf6_move_claims_frame_data_before_sfstats(self):
+        from bubbot.frame_data import mk1_frame_data
+
+        mk1_frame_data.load_frame_data()
+        avtl_frame_data.load_frame_data()
+        mtfs_frame_data.load_frame_data()
+        self.assertTrue(message_router._reads_as_frame_data("scorpion d2"))
+        self.assertTrue(message_router._reads_as_frame_data("johnny cage f3"))
+        self.assertTrue(message_router._reads_as_frame_data("nightmare korra 6c"))
+        self.assertTrue(message_router._reads_as_frame_data("spidey 5h"))
+        self.assertFalse(message_router._reads_as_frame_data("my scorpion"))
+        self.assertFalse(message_router._reads_as_frame_data("scorpion vs sub zero"))
+        self.assertFalse(message_router._reads_as_frame_data("scorpion profile"))
+
 
 if __name__ == "__main__":
     unittest.main()
