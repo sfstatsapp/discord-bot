@@ -75,6 +75,12 @@ class LocalRouteTests(unittest.TestCase):
             "best ryu combo": None,          # both: ask
             "ken vs ryu": None,              # neither: ask
             "hello": None,
+            "<@1556366213784010792> me": "sfstats",
+            "Me!": "sfstats",
+            "show me": "sfstats",
+            "who am i?": "sfstats",
+            "show me ryu 5hp": "framedata",
+            "show me that": None,
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
