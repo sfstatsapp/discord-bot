@@ -205,10 +205,19 @@ _SFSTATS_HINT = re.compile(
 _PLAYER_HINT = re.compile(r"\b(?:my|mine)\b", re.IGNORECASE)
 
 
+# Nothing but the speaker: "me", "show me", "who am i" ask for their own card.
+_OWN_CARD = re.compile(
+    r"^(?=.*\b(?:me|my|mine|myself|i)\b)(?:(?:show|who|whos|who's|am|it|its|it's|me|my|mine|myself|i|please|pls|plz)\b[\s?!.,]*)+$",
+    re.IGNORECASE,
+)
+
+
 def local_route(content, *, players=0):
     """"framedata" or "sfstats" when the wording alone decides, else None (ask, or let the web app decide).
     ``players``: other people mentioned in the message ("@sfstats @friend this guys viper"), never the bots."""
     text = request_text(content)
+    if _OWN_CARD.match(text):
+        return "sfstats"
     frame, stats = bool(_FRAME_HINT.search(text)), bool(_SFSTATS_HINT.search(text))
     if frame != stats:
         return "framedata" if frame else "sfstats"
