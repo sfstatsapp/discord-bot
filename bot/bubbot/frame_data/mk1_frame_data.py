@@ -227,6 +227,10 @@ def _mk1_notation_query(query_key):
     return looks_like_notation_query(query_key, "mk1")
 
 
+def _is_brutality_row(row):
+    return str(row.get("moveType") or "").strip().lower() == "brutalities"
+
+
 def find_matching_rows(char_key, move_text):
     raw_move_text = str(move_text or "").lower()
     query_requests_enhanced = bool(re.search(r"\b(?:ex|enhanced|meter\s*burn|meterburn)\b", raw_move_text))
@@ -235,7 +239,11 @@ def find_matching_rows(char_key, move_text):
     query_key = normalize_move_token(query)
     if not query_key:
         return []
-    rows = MK1_FRAME_DATA.get(char_key, []) or []
+    rows = [
+        row
+        for row in (MK1_FRAME_DATA.get(char_key, []) or [])
+        if not _is_brutality_row(row)
+    ]
 
     def row_is_enhanced(row):
         return bool(

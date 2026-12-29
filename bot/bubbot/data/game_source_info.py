@@ -66,7 +66,7 @@ FRAME_DATA_SOURCE_KEYS: dict[str, str] = {
     "ggst": "dustloop",
     "ggacr": "dustloop",
     "tuco": "2xko",
-    "mk1": "kombat_akademy",
+    "mk1": "supercombo",
     "cotw": "dreamcancel",
     "bbcf": "dustloop",
     "third_strike": "supercombo",
@@ -81,7 +81,7 @@ ADDITIONAL_FRAME_DATA_SOURCE_KEYS: dict[str, tuple[str, ...]] = {
 
 COMBO_SOURCE_KEYS: dict[str, str] = {
     "sf6": "supercombo",
-    "mk1": "kombat_akademy",
+    "mk1": "supercombo",
 }
 
 

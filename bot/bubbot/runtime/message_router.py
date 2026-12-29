@@ -118,6 +118,22 @@ async def _resolve_with_decisions(message):
         return await _resolve_with_decisions_now(message)
 
 
+def _non_sf6_game_specs():
+    return (
+        ("ggst", ggst_module, ggst_module.GGST_CHARACTER_ALIASES, ggst_module.GGST_FRAME_DATA),
+        ("sfv", sfv_module, sfv_module.SFV_CHARACTER_ALIASES, sfv_module.SFV_FRAME_DATA),
+        ("tuco", tuco_module, tuco_module.TUCO_CHARACTER_ALIASES, tuco_module.TUCO_FRAME_DATA),
+        ("bbcf", bbcf_module, bbcf_module.BBCF_CHARACTER_ALIASES, bbcf_module.BBCF_FRAME_DATA),
+        ("ggacr", ggacr_module, ggacr_module.GGACR_CHARACTER_ALIASES, ggacr_module.GGACR_FRAME_DATA),
+        ("cotw", cotw_module, cotw_module.COTW_CHARACTER_ALIASES, cotw_module.COTW_FRAME_DATA),
+        ("third_strike", third_strike_module, third_strike_module.THIRD_STRIKE_CHARACTER_ALIASES, third_strike_module.THIRD_STRIKE_FRAME_DATA),
+        ("usfiv", usfiv_module, usfiv_module.USFIV_CHARACTER_ALIASES, usfiv_module.USFIV_FRAME_DATA),
+        ("mk1", mk1_module, mk1_module.MK1_CHARACTER_ALIASES, mk1_module.MK1_FRAME_DATA),
+        ("avtl", avtl_module, avtl_module.AVTL_CHARACTER_ALIASES, avtl_module.AVTL_FRAME_DATA),
+        ("mtfs", mtfs_module, mtfs_module.MTFS_CHARACTER_ALIASES, mtfs_module.MTFS_FRAME_DATA),
+    )
+
+
 async def _resolve_with_decisions_now(message):
     text = strip_discord_mentions(str(getattr(message, "content", "") or ""))
     frame_resolver.configure(_frame_resolver_games())
@@ -126,17 +142,7 @@ async def _resolve_with_decisions_now(message):
     if not tagged:
         game_specs = (
             ("sf6", CHARACTER_ALIASES, FRAME_DATA.keys()),
-            ("ggst", ggst_module.GGST_CHARACTER_ALIASES, ggst_module.GGST_FRAME_DATA.keys()),
-            ("sfv", sfv_module.SFV_CHARACTER_ALIASES, sfv_module.SFV_FRAME_DATA.keys()),
-            ("tuco", tuco_module.TUCO_CHARACTER_ALIASES, tuco_module.TUCO_FRAME_DATA.keys()),
-            ("bbcf", bbcf_module.BBCF_CHARACTER_ALIASES, bbcf_module.BBCF_FRAME_DATA.keys()),
-            ("ggacr", ggacr_module.GGACR_CHARACTER_ALIASES, ggacr_module.GGACR_FRAME_DATA.keys()),
-            ("cotw", cotw_module.COTW_CHARACTER_ALIASES, cotw_module.COTW_FRAME_DATA.keys()),
-            ("third_strike", third_strike_module.THIRD_STRIKE_CHARACTER_ALIASES, third_strike_module.THIRD_STRIKE_FRAME_DATA.keys()),
-            ("usfiv", usfiv_module.USFIV_CHARACTER_ALIASES, usfiv_module.USFIV_FRAME_DATA.keys()),
-            ("mk1", mk1_module.MK1_CHARACTER_ALIASES, mk1_module.MK1_FRAME_DATA.keys()),
-            ("avtl", avtl_module.AVTL_CHARACTER_ALIASES, avtl_module.AVTL_FRAME_DATA.keys()),
-            ("mtfs", mtfs_module.MTFS_CHARACTER_ALIASES, mtfs_module.MTFS_FRAME_DATA.keys()),
+            *((key, aliases, data.keys()) for key, _mod, aliases, data in _non_sf6_game_specs()),
         )
         matched_flags = _preferred_character_game_matches(
             lowered,
@@ -1143,13 +1149,34 @@ def _cheap_explicit_frame_game_tags(content_lower):
 
 
 def _reads_as_frame_data(text):
-    """Frame data before SF Stats: another game's tag (SF Stats is SF6 only), or a move Bub's SF6 parser reads
-    ("yasmine boomerang", "aki coward crouch"). A bare character comparison ("ken vs ryu") stays a matchup question."""
+    """Frame data before SF Stats: another game's tag (SF Stats is SF6 only), a move Bub's SF6 parser reads
+    ("yasmine boomerang", "aki coward crouch"), or an exact non-SF6 character + move/notation lookup
+    ("scorpion d2", "nightmare korra 6c", "spidey 5h"). A bare character comparison ("ken vs ryu") stays a matchup question."""
     text = decisions.request_text(text).lower()
     if _cheap_explicit_frame_game_tags(text) - {"sf6"}:
         return True
     payload = find_moves_in_text(text)
-    return payload.get("mode") == "frame" and bool(payload.get("explicit_move_attempt") or not payload.get("wants_comparison"))
+    if payload.get("mode") == "frame" and bool(payload.get("explicit_move_attempt") or not payload.get("wants_comparison")):
+        return True
+    if decisions.local_route(text) == "sfstats":
+        return False
+    non_sf6 = _non_sf6_game_specs()
+    matched_flags = _preferred_character_game_matches(
+        text,
+        (
+            (CHARACTER_ALIASES, FRAME_DATA.keys()),
+            *((aliases, data.keys()) for _key, _mod, aliases, data in non_sf6),
+        ),
+    )
+    if matched_flags[0]:
+        return False
+    for (_key, mod, _aliases, _data), matched in zip(non_sf6, matched_flags[1:]):
+        if not matched:
+            continue
+        other = mod.find_moves_in_text(text)
+        if other.get("rows") and other.get("mode") in {"frame", "options", "gif"} and not other.get("wants_comparison"):
+            return True
+    return False
 
 
 def _selected_frame_parser_subset(content_lower, exact_matches):

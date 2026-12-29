@@ -17,7 +17,7 @@ from scripts.scraper_utils import extract_headings, extract_templates, file_url_
 API_URL = "https://wiki.supercombo.gg/api.php"
 IMAGE_THUMB_WIDTH = 300
 
-# 12-character roster; strategy notes live on the main pages, frame rows on /Data.
+# Fallback list kept for reference; build() discovers all Avatar Legends/*/Data pages from SuperCombo.
 CHARACTERS = (
     ("Aang", "Avatar Legends/Aang"),
     ("Avatar Aang", "Avatar Legends/Avatar Aang"),
@@ -28,6 +28,7 @@ CHARACTERS = (
     ("Nightmare Korra", "Avatar Legends/Nightmare Korra"),
     ("Ozai", "Avatar Legends/Ozai"),
     ("Sokka", "Avatar Legends/Sokka"),
+    ("Tagah", "Avatar Legends/Tagah"),
     ("Toph", "Avatar Legends/Toph"),
     ("Zaheer", "Avatar Legends/Zaheer"),
     ("Zuko", "Avatar Legends/Zuko"),
@@ -213,12 +214,38 @@ def parse_character(display_name: str, page_title: str, raw_text: str, main_note
     return rows, media, notes
 
 
+def discover_characters(sleep: float = 0.05) -> list[tuple[str, str]]:
+    """Discover all Avatar Legends/<Character> pages that have a /Data subpage."""
+    pages: list[str] = []
+    cont: dict[str, str] = {}
+    while True:
+        data = scraper_utils.wiki_request(
+            API_URL,
+            {"action": "query", "list": "allpages", "apprefix": "Avatar Legends/", "aplimit": "500", "format": "json", **cont},
+            sleep_seconds=sleep,
+        )
+        for item in (data.get("query") or {}).get("allpages") or []:
+            title = str(item.get("title") or "").strip()
+            if title.endswith("/Data") and title.count("/") == 2:
+                pages.append(title[:-len("/Data")])
+        if "continue" in data:
+            cont = {k: str(v) for k, v in data["continue"].items()}
+        else:
+            break
+    return sorted(((base.split("/", 1)[1].strip(), base) for base in set(pages) if "/" in base), key=lambda pair: pair[0])
+
+
 def build(output_workbook: Path, output_cache: Path, sleep: float, cache_dir: Path | None, refresh: bool) -> None:
     sheets, all_media, all_notes = {}, [], {}
     total = 0
-    for display_name, base_title in CHARACTERS:
+    characters = discover_characters(sleep=sleep)
+    if not characters:
+        raise RuntimeError("No Avatar Legends /Data pages discovered on SuperCombo")
+    for display_name, base_title in characters:
         page_title = f"{base_title}/Data"
         raw = scraper_utils.fetch_text(page_title, sleep_seconds=sleep, cache_dir=cache_dir, refresh=refresh, api_url=API_URL)
+        if raw.lstrip().upper().startswith("#REDIRECT"):
+            continue
         main_raw = scraper_utils.fetch_text(base_title, sleep_seconds=sleep, cache_dir=cache_dir, refresh=refresh, api_url=API_URL)
         main_notes = parse_main_page_notes(main_raw)
         rows, media, notes = parse_character(display_name, page_title, raw, main_notes)

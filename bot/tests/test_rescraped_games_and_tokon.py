@@ -84,11 +84,18 @@ class RescrapedGamesAndTokonTests(unittest.TestCase):
             self.assertEqual(res["rows"][0]["numCmd"], expected_cmd, query)
 
     def test_avtl_rescrape_and_norra_alias(self):
-        self.assertGreaterEqual(len(avtl_frame_data.AVTL_FRAME_DATA), 12)
+        self.assertGreaterEqual(len(avtl_frame_data.AVTL_FRAME_DATA), 13)
         res = avtl_frame_data.find_moves_in_text("avtl norra 5a")
         self.assertEqual(res["mode"], "frame")
         self.assertEqual(res["rows"][0]["char_key"], "nightmare_korra")
         self.assertTrue(avtl_frame_data.get_move_image_url(res["rows"][0]))
+
+        tagah = avtl_frame_data.find_moves_in_text("tagah 46a")
+        self.assertEqual(tagah["mode"], "frame")
+        self.assertEqual(tagah["rows"][0]["char_key"], "tagah")
+        self.assertEqual(tagah["rows"][0]["numCmd"], "[4]6A")
+        self.assertTrue(avtl_frame_data.get_move_image_url(tagah["rows"][0]))
+        self.assertTrue(avtl_frame_data.get_hitbox_links(tagah["rows"][0]))
 
     def test_trailing_chatter_matches_moves_without_false_positives(self):
         avtl_res = avtl_frame_data.find_moves_in_text(
@@ -143,6 +150,27 @@ class FrameResolverNonSF6InferenceTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.assertTrue(await message_router._resolve_with_decisions_now(msg))
         self.assertEqual(resolve_mock.await_args.kwargs["tagged"], ("avtl",))
+
+    def test_untagged_non_sf6_move_claims_frame_data_before_sfstats(self):
+        from bubbot.frame_data import mk1_frame_data
+
+        mk1_frame_data.load_frame_data()
+        avtl_frame_data.load_frame_data()
+        mtfs_frame_data.load_frame_data()
+        self.assertTrue(message_router._reads_as_frame_data("scorpion d2"))
+        self.assertTrue(message_router._reads_as_frame_data("johnny cage f3"))
+        self.assertTrue(message_router._reads_as_frame_data("nightmare korra 6c"))
+        self.assertTrue(message_router._reads_as_frame_data("spidey 5h"))
+        self.assertFalse(message_router._reads_as_frame_data("my scorpion"))
+        self.assertFalse(message_router._reads_as_frame_data("scorpion vs sub zero"))
+        self.assertFalse(message_router._reads_as_frame_data("scorpion profile"))
+
+        # Brutalities (every fighter's D+2 "The Klassic") are excluded from NL lookup.
+        d2 = mk1_frame_data.find_moves_in_text("scorpion d2")
+        self.assertEqual(d2["mode"], "frame")
+        self.assertEqual(len(d2["rows"]), 1)
+        self.assertEqual(d2["rows"][0]["moveName"], "Rising Kunai")
+        self.assertEqual(mk1_frame_data.find_moves_in_text("scorpion the klassic")["rows"], [])
 
 
 if __name__ == "__main__":

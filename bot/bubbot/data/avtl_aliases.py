@@ -18,6 +18,7 @@ AVTL_CHARACTER_ALIASES = {
     "ozai": "ozai",
     "fire lord ozai": "ozai",
     "sokka": "sokka",
+    "tagah": "tagah",
     "toph": "toph",
     "toph beifong": "toph",
     "zaheer": "zaheer",
